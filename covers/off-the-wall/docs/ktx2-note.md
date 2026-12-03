@@ -46,11 +46,11 @@ and checked each output with `ktx info` (valid, sRGB transfer, `ru`). Quality: `
 
 # Rights of everything the route shows (D8)
 
-- **Authored by the route's author:** the brick wall and its shader, Michael and every set piece (modelled in code), the procedural sleeves of the other records (`sleeves.js`, instructor's D8 strip of 2026-11-30), the own sleeve above, `public/thumbnail.svg`, the corner screens (drawn in code) and every synthesised sound (Web Audio).
-- **Removed for D8:** the commercial cover JPGs, the `src/sounds/*.mp3` and the Pinterest/Tumblr GIFs and Reddit photo (instructor, 2026-11-30); and, in this PR, the cover artwork the route still fetched from Apple at load time (`covers.js` now returns no picture: the sleeves keep their own design and the monitor its live camera feed) and a Google thumbnail of a 1982 photo session (the tiger card shows text only).
+- **Authored by the route's author (drawn or modelled in code):** the brick wall and its shader, Michael and every set piece, the own KTX2 sleeve above, the five period sleeves on the record-player table (`sleeves.js`: toy blocks for 1970, snowflakes for the Christmas album, sunset rings for 1976, neon for 1979, op-art waves for 1969; each says "diseño propio" and copies no cover), the 1979 studio monitor (a live render of the scene from the tripod camera, like the 1982 one), the TV's two scenes ("Noche de baile" with an invented robot dancer and "Noche de niebla": moon, fog and bats, in black and white; no music-video frames), the arcade demo, `public/thumbnail.svg` and the only sound effect, the shoe squeak, synthesised with Web Audio. **The route has no voices at all:** no recordings and no imitated shouts.
+- **Removed for D8:** the commercial cover JPGs, the `src/sounds/*.mp3` and the Pinterest/Tumblr GIFs and Reddit photo (instructor, 2026-11-30); and, in this PR, the cover artwork the route still fetched from Apple at load time (`covers.js` now returns no picture), a Google thumbnail of a 1982 photo session and every shout (the "Shouts" buttons are gone).
 - **Streamed, not hosted:** 30-second previews served by Apple Music (iTunes Search API) and the official Spotify embed, both with a link to the album. ℗ 1979 MJJ Productions Inc.
 - **Fonts:** Yellowtail, Mr Dafoe, Oswald, Architects Daughter and Monoton from Google Fonts (SIL Open Font License).
-- **Photos in the info cards, linked from Wikimedia Commons** (author and licence as each file page gives them, read 2026-12-03):
+- **Photos in the info cards, linked from Wikimedia Commons** (author and licence as each file page gives them, read 2026-12-03; each card shows its credit):
 
 | Card | File | Author | Licence |
 | --- | --- | --- | --- |
@@ -64,5 +64,8 @@ and checked each output with `ktx info` (valid, sRGB transfer, `ru`). Quality: `
 | Rubik | Rubiks cube by keqs.jpg | Lars Karlsson (Keqs) | CC BY-SA 3.0 |
 | Beat It | Michael Jackson Beat It Jacket (6043162620).jpg | Phillip, Miami | CC BY 2.0 |
 | Thriller | Michael Jackson Thriller Jacket, Grammy Museum 2020.jpg | Mic JohnsonLP | CC BY 2.0 |
+| Muscles (a boa, not his) | Boa-Constrictor-Imperator-Belize-Zoo.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 |
+| Tiger (a cub, not the shoot's) | Tiger Cub - JCTR.jpg | Join2manish | CC BY-SA 4.0 |
+| TV and console | Atari-2600-Wood-4Sw-Set.jpg | Evan Amos | Public domain |
 
 Historical facts in the cards: Wikipedia ([Billie Jean](https://en.wikipedia.org/wiki/Billie_Jean), [Thriller (music video)](https://en.wikipedia.org/wiki/Thriller_(music_video))), the [Billboard chart history](https://www.billboard.com/artist/michael-jackson/chart-history/hsi/) and the [Library of Congress National Film Registry](https://www.loc.gov/programs/national-film-preservation-board/film-registry/complete-national-film-registry-listing/).

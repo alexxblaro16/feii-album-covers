@@ -1,6 +1,6 @@
 
-// D8 strip (2026-11-30): commercial/unknown vocal samples removed; Web Audio synth only.
-const recordings = {};
+// Efectos de la ruta, todos sintetizados con Web Audio. Sin voces: ni
+// grabaciones ni imitaciones de gritos (D8).
 
 /** Respuesta de una sala pequeña para el roce de la suela. */
 function roomImpulse(ctx) {
@@ -17,7 +17,6 @@ export function createVoice() {
   let ctx = null;
   let out = null;
   let noiseBuf = null;
-  const playing = new Set();
   let disposed = false;
 
   function squeak() {
@@ -68,39 +67,13 @@ export function createVoice() {
   }
 
   return {
-    /** @param {'hee' | 'ow' | 'whoo' | 'hoo' | 'snap' | 'squeak'} name */
+    /** Solo existe el roce de la suela; cualquier otro nombre no suena. */
     play(name) {
-      if (disposed) return;
-      if (name === 'squeak') {
-        squeak();
-        return;
-      }
-      const url = recordings[name];
-      if (!url) {
-        // Samples stripped for D8; keep the call sites quiet.
-        squeak();
-        return;
-      }
-      const audio = new Audio(url);
-      playing.add(audio);
-      audio.addEventListener('ended', () => playing.delete(audio), { once: true });
-      audio.addEventListener('error', () => {
-        playing.delete(audio);
-        console.error(`No se pudo cargar el sonido "${name}".`, audio.error);
-      }, { once: true });
-      audio.play().catch((error) => {
-        playing.delete(audio);
-        if (!disposed) console.error(`No se pudo reproducir el sonido "${name}".`, error);
-      });
+      if (disposed || name !== 'squeak') return;
+      squeak();
     },
     dispose() {
       disposed = true;
-      playing.forEach((audio) => {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-      });
-      playing.clear();
       if (ctx) ctx.close().catch((error) => console.error('No se pudo cerrar el audio de la suela:', error));
       ctx = null;
     },

@@ -18,7 +18,7 @@ import { ALBUMS, otherAlbum } from './albums.js';
 import { SPIN_TIME, TRAVEL_EXIT } from './travel.js';
 import { createVoice } from './voice.js';
 import Scene from './Scene.jsx';
-import { BILLIE_JEAN_GIF, THRILLER_GIF } from './CornerScreens.jsx';
+import { COVER_URLS } from './sleeves.js';
 import Intro from './Intro.jsx';
 import Ready from './Ready.jsx';
 import { LANGS, STR, initialLang, saveLang } from './i18n.js';
@@ -90,22 +90,24 @@ const SCOPE = 'route-off-the-wall';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Yellowtail&family=Mr+Dafoe&family=Oswald:wght@400;600&family=Architects+Daughter&family=Monoton&display=swap';
 /** Medios de las fichas: externos salvo los GIF locales de la tele. */
 const CARDS = {
-  muscles:
-    '', // D8 strip: third-party Reddit photo removed (2026-11-30)
+  // Una boa constrictor cualquiera, no la de Michael (Wikimedia Commons, CC BY-SA 3.0).
+  muscles: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Boa-Constrictor-Imperator-Belize-Zoo.jpg/960px-Boa-Constrictor-Imperator-Belize-Zoo.jpg',
   studio54: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/54-ny.jpg/960px-54-ny.jpg',
   // El disco de oro del cuadro: la portada de The Jacksons (1976), la misma del tocadiscos.
-  gold: '', // D8 strip: commercial sleeve removed (2026-11-30)
+  // Ahora es la funda de diseño propio de sleeves.js, no la portada comercial.
+  gold: COVER_URLS[2],
   // Thriller (1982). Los Grammy de Kenny Rogers de la misma ceremonia de 1980
   // (Wikimedia Commons, CC BY 2.0): no es el de Michael, y la ficha lo dice.
   grammy:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Grammy_Award_trophies_-_Kenny_Rogers_%22The_Gambler%22_%28cropped%29.jpg/960px-Grammy_Award_trophies_-_Kenny_Rogers_%22The_Gambler%22_%28cropped%29.jpg',
-  // D8: fuera la miniatura de Google de la sesión de fotos del tigre (foto con derechos).
-  tiger: '',
+  // Un cachorro de tigre de Bengala, no el de la sesión (Wikimedia Commons, CC BY-SA 4.0).
+  tiger: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Tiger_Cub_-_JCTR.jpg/960px-Tiger_Cub_-_JCTR.jpg',
   // Fotos del rincón de 1982 y de la cámara de las Polaroid (Wikimedia
   // Commons, con su licencia libre; se enlazan, no se copian).
   polaroid: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Polaroid_SX-70_camera.jpg/960px-Polaroid_SX-70_camera.jpg',
   arcade: 'https://upload.wikimedia.org/wikipedia/commons/8/80/Asteroids_upright_cabinet.jpg',
-  tvconsole: [THRILLER_GIF, BILLIE_JEAN_GIF],
+  // Una Atari 2600 de época (Evan Amos, dominio público, Wikimedia Commons).
+  tvconsole: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Atari-2600-Wood-4Sw-Set.jpg/960px-Atari-2600-Wood-4Sw-Set.jpg',
   boombox: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Sharp_GF-999_Boombox_-_Exhibit_at_Edo_Tokyo_Museum_%28edited%29.jpeg/960px-Sharp_GF-999_Boombox_-_Exhibit_at_Edo_Tokyo_Museum_%28edited%29.jpeg',
   walkman: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Original_Sony_Walkman_TPS-L2.JPG/960px-Original_Sony_Walkman_TPS-L2.JPG',
   // Un guante de Michael expuesto en el EMP de Seattle (CC BY 2.0).
@@ -154,7 +156,6 @@ const ORDER = /** @type {(keyof typeof MOVES)[]} */ (DANCE_KEYS);
 const CHOREO = /** @type {(keyof typeof MOVES)[]} */ (['spin', 'glide', 'kick', 'toe']);
 
 /** Gritos y chasquido disponibles en los controles. */
-const SHOUTS = ['hee', 'ow', 'hoo', 'snap'];
 
 // Altura del reproductor de Spotify con la lista de canciones.
 // Reproductor de Spotify con su portada y su lista de canciones.
@@ -530,11 +531,8 @@ export default function Route() {
     setTravel({ kind: 'exit', at: now() + 0.3 });
     flyTo([1.9, 1.75, 5.2], [-1.6, 0.9, -0.4]);
     const exitMs = (TRAVEL_EXIT + 0.3) * 1000;
-    // La vuelta suena con el chirrido de la suela y acaba con un «¡Ji-ji!»; a
-    // mitad del moonwalk, otro.
+    // La vuelta suena con el chirrido de la suela (sin voces: solo efectos sintetizados).
     at(300, () => voice.current?.play('squeak'));
-    at((0.3 + SPIN_TIME) * 1000, () => voice.current?.play('hee'));
-    at((0.3 + SPIN_TIME) * 1000 + (exitMs - (0.3 + SPIN_TIME) * 1000) * 0.5, () => voice.current?.play('hee'));
     at(exitMs - 600, () => setFade(true));
     // 2. En negro: «tres años después» (o «1979» al volver). Cambia el disco y
     // Michael ya está en su sitio del otro plató (en Thriller, tumbado).
@@ -610,29 +608,17 @@ export default function Route() {
   }, [spotifyOn]);
 
   /**
-   * Un paso de baile con sus sonidos. `quiet`: sin gritos (cuando baila solo
-   * con la música, para no tapar la canción).
+   * Un paso de baile con el roce de la suela.
    */
-  const dance = useCallback((name, quiet = false) => {
+  const dance = useCallback((name) => {
     setMove({ name, at: performance.now() / 1000 });
     setNotice(T.dances[name][1]);
     const v = voice.current;
     if (!v) return;
     const at = (ms, s) => timers.current.push(window.setTimeout(() => voice.current?.play(s), ms));
-    if (name === 'spin') {
-      v.play('squeak');
-      if (!quiet) at(MOVES.spin * 760, 'hoo');
-    } else if (name === 'toe') {
-      v.play('snap');
-      if (!quiet) at(250, 'hee');
-    } else if (name === 'kick') {
-      if (!quiet) at(180, 'ow');
-      if (!quiet) at(560, 'hoo');
-    } else {
-      // Un roce de suela en cada paso del moonwalk y el grito al rematar.
-      for (let i = 0; i < GLIDE.steps; i += 1) at(i * GLIDE.step * 1000, 'squeak');
-      if (!quiet) at((GLIDE.steps * GLIDE.step + 0.1) * 1000, 'hee');
-    }
+    // Solo el roce de la suela: la ruta no lleva voces.
+    if (name === 'spin') v.play('squeak');
+    else if (name === 'glide') for (let i = 0; i < GLIDE.steps; i += 1) at(i * GLIDE.step * 1000, 'squeak');
   }, [T]);
 
   // Clic en Michael: el siguiente paso de la lista.
@@ -1291,15 +1277,6 @@ export default function Route() {
             <button type="button" className="otw__star" aria-keyshortcuts="C" onClick={() => { foldPanel(); choreography(); }}>
               {T.choreo}
             </button>
-          </fieldset>
-
-          <fieldset className="otw__group">
-            <legend>{T.shoutsLegend}</legend>
-            {SHOUTS.map((name) => (
-              <button key={name} type="button" onClick={() => voice.current?.play(name)}>
-                {T.shouts[name]}
-              </button>
-            ))}
           </fieldset>
 
           <fieldset className="otw__group">
