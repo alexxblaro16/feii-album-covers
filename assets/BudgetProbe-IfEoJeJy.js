@@ -1,0 +1,1 @@
+import{r as o}from"./index-BP5G6EeG.js";import{u as s}from"./react-three-fiber.esm-Dmwx9Mqz.js";function m({onSample:t}){const e=o.useRef(0);return s(({gl:r},n)=>{e.current+=n,!(e.current<1)&&(e.current=0,t({calls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures}))}),null}export{m as B};
