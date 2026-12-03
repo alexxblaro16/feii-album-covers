@@ -1,6 +1,12 @@
 
-// Efectos de la ruta, todos sintetizados con Web Audio. Sin voces: ni
-// grabaciones ni imitaciones de gritos (D8).
+// Sonidos de la ruta: el roce de la suela, sintetizado con Web Audio, y tres
+// gritos grabados por el autor de la ruta con su propia voz (Alejandro Blanco,
+// 03/12/2026, ../public/voz-alejandro/). No hay grabaciones de Michael (D8).
+const recordings = {
+  hee: new URL('../public/voz-alejandro/jiji.mp3', import.meta.url).href,
+  ow: new URL('../public/voz-alejandro/au.mp3', import.meta.url).href,
+  hoo: new URL('../public/voz-alejandro/hoo.mp3', import.meta.url).href,
+};
 
 /** Respuesta de una sala pequeña para el roce de la suela. */
 function roomImpulse(ctx) {
@@ -18,6 +24,7 @@ export function createVoice() {
   let out = null;
   let noiseBuf = null;
   let disposed = false;
+  const playing = new Set();
 
   function squeak() {
     if (!ctx) {
@@ -67,13 +74,35 @@ export function createVoice() {
   }
 
   return {
-    /** Solo existe el roce de la suela; cualquier otro nombre no suena. */
+    /** @param {'hee' | 'ow' | 'hoo' | 'squeak'} name */
     play(name) {
-      if (disposed || name !== 'squeak') return;
-      squeak();
+      if (disposed) return;
+      if (name === 'squeak') {
+        squeak();
+        return;
+      }
+      const url = recordings[name];
+      if (!url) return;
+      const audio = new Audio(url);
+      playing.add(audio);
+      audio.addEventListener('ended', () => playing.delete(audio), { once: true });
+      audio.addEventListener('error', () => {
+        playing.delete(audio);
+        console.error(`No se pudo cargar el grito "${name}".`, audio.error);
+      }, { once: true });
+      audio.play().catch((error) => {
+        playing.delete(audio);
+        if (!disposed) console.error(`No se pudo reproducir el grito "${name}".`, error);
+      });
     },
     dispose() {
       disposed = true;
+      playing.forEach((audio) => {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      });
+      playing.clear();
       if (ctx) ctx.close().catch((error) => console.error('No se pudo cerrar el audio de la suela:', error));
       ctx = null;
     },

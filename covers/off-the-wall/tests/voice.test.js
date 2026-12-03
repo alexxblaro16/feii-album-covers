@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 describe('Off the Wall voice', () => {
-  it('falls back to the synth squeak when sample recordings are absent (D8 strip)', () => {
+  it('plays the author’s own recordings for the shouts and nothing for unknown names', () => {
     const instances = [];
     class MockAudio extends EventTarget {
       constructor(src) {
@@ -22,12 +22,14 @@ describe('Off the Wall voice', () => {
     }
     vi.stubGlobal('Audio', MockAudio);
     const voice = createVoice();
-    for (const name of ['hee', 'ow', 'whoo', 'hoo', 'snap', 'hee']) voice.play(name);
-    // No mp3 URLs left — play() must not construct Audio for missing samples.
-    expect(instances).toHaveLength(0);
+    for (const name of ['hee', 'ow', 'hoo', 'snap', 'whoo']) voice.play(name);
+    // Solo los tres gritos grabados por el autor; «snap» y «whoo» ya no existen.
+    expect(instances.map((a) => a.src.split('/').pop())).toEqual(['jiji.mp3', 'au.mp3', 'hoo.mp3']);
+    expect(instances.every((a) => a.src.includes('voz-alejandro'))).toBe(true);
     voice.dispose();
+    expect(instances.every((a) => a.pause.mock.calls.length === 1)).toBe(true);
     voice.play('ow');
-    expect(instances).toHaveLength(0);
+    expect(instances).toHaveLength(3);
   });
 
   it('plays the squeak through Web Audio without throwing', () => {

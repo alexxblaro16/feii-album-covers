@@ -151,6 +151,8 @@ const randomIndex = (n) => Math.floor(Math.random() * Math.max(n, 1));
 
 /** Los pasos de baile (sus nombres y textos están en i18n.js). */
 const DANCE_KEYS = ['spin', 'toe', 'kick', 'glide'];
+/** Gritos grabados por el autor de la ruta (voice.js). */
+const SHOUTS = ['hee', 'ow', 'hoo'];
 const ORDER = /** @type {(keyof typeof MOVES)[]} */ (DANCE_KEYS);
 /** Orden de la coreografía completa. */
 const CHOREO = /** @type {(keyof typeof MOVES)[]} */ (['spin', 'glide', 'kick', 'toe']);
@@ -531,8 +533,11 @@ export default function Route() {
     setTravel({ kind: 'exit', at: now() + 0.3 });
     flyTo([1.9, 1.75, 5.2], [-1.6, 0.9, -0.4]);
     const exitMs = (TRAVEL_EXIT + 0.3) * 1000;
-    // La vuelta suena con el chirrido de la suela (sin voces: solo efectos sintetizados).
+    // La vuelta suena con el chirrido de la suela y acaba con un «¡Ji-ji!»; a
+    // mitad del moonwalk, otro (la voz es la del autor de la ruta).
     at(300, () => voice.current?.play('squeak'));
+    at((0.3 + SPIN_TIME) * 1000, () => voice.current?.play('hee'));
+    at((0.3 + SPIN_TIME) * 1000 + (exitMs - (0.3 + SPIN_TIME) * 1000) * 0.5, () => voice.current?.play('hee'));
     at(exitMs - 600, () => setFade(true));
     // 2. En negro: «tres años después» (o «1979» al volver). Cambia el disco y
     // Michael ya está en su sitio del otro plató (en Thriller, tumbado).
@@ -608,17 +613,28 @@ export default function Route() {
   }, [spotifyOn]);
 
   /**
-   * Un paso de baile con el roce de la suela.
+   * Un paso de baile con sus sonidos. `quiet`: sin gritos (cuando baila solo
+   * con la música, para no tapar la canción).
    */
-  const dance = useCallback((name) => {
+  const dance = useCallback((name, quiet = false) => {
     setMove({ name, at: performance.now() / 1000 });
     setNotice(T.dances[name][1]);
     const v = voice.current;
     if (!v) return;
     const at = (ms, s) => timers.current.push(window.setTimeout(() => voice.current?.play(s), ms));
-    // Solo el roce de la suela: la ruta no lleva voces.
-    if (name === 'spin') v.play('squeak');
-    else if (name === 'glide') for (let i = 0; i < GLIDE.steps; i += 1) at(i * GLIDE.step * 1000, 'squeak');
+    // El roce de la suela y los gritos (grabados por el autor de la ruta).
+    if (name === 'spin') {
+      v.play('squeak');
+      if (!quiet) at(MOVES.spin * 760, 'hoo');
+    } else if (name === 'toe') {
+      if (!quiet) at(250, 'hee');
+    } else if (name === 'kick') {
+      if (!quiet) at(180, 'ow');
+      if (!quiet) at(560, 'hoo');
+    } else {
+      for (let i = 0; i < GLIDE.steps; i += 1) at(i * GLIDE.step * 1000, 'squeak');
+      if (!quiet) at((GLIDE.steps * GLIDE.step + 0.1) * 1000, 'hee');
+    }
   }, [T]);
 
   // Clic en Michael: el siguiente paso de la lista.
@@ -1277,6 +1293,15 @@ export default function Route() {
             <button type="button" className="otw__star" aria-keyshortcuts="C" onClick={() => { foldPanel(); choreography(); }}>
               {T.choreo}
             </button>
+          </fieldset>
+
+          <fieldset className="otw__group">
+            <legend>{T.shoutsLegend}</legend>
+            {SHOUTS.map((name) => (
+              <button key={name} type="button" onClick={() => voice.current?.play(name)}>
+                {T.shouts[name]}
+              </button>
+            ))}
           </fieldset>
 
           <fieldset className="otw__group">
