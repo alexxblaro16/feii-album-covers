@@ -1,16 +1,36 @@
-// Las cinco portadas comparten un atlas para mantener una sola textura en GPU.
+// Procedural sleeve placeholders (instructor D8 strip, 2026-11-30).
+// Commercial cover JPGs were removed; each slot is a flat labelled panel.
 import { CanvasTexture, PlaneGeometry, RingGeometry, SRGBColorSpace } from 'three';
 
-export const COVER_URLS = [
-  new URL('../public/abc.jpg', import.meta.url).href,
-  new URL('../public/christmas.jpg', import.meta.url).href,
-  new URL('../public/the-jacksons.jpg', import.meta.url).href,
-  new URL('../public/monitor-cover.jpg', import.meta.url).href,
-  new URL('../public/diana-ross-presents.jpg', import.meta.url).href,
+const PX = 512;
+const LABELS = [
+  ['ABC', '#1a1a2e', '#e8e8f0'],
+  ['Christmas', '#2a1010', '#f0d0d0'],
+  ['The Jacksons', '#102018', '#d0f0e0'],
+  ['Off the Wall', '#101018', '#f0e8d0'],
+  ['Diana Ross', '#181010', '#f0d8e8'],
 ];
 
-const PX = 512;
-// Número de casillas del atlas (una por portada).
+function makeSleeveDataUrl(title, bg, fg) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = PX;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, PX, PX);
+  ctx.fillStyle = fg;
+  ctx.font = '600 42px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, PX / 2, PX / 2);
+  ctx.strokeStyle = fg;
+  ctx.globalAlpha = 0.35;
+  ctx.strokeRect(24, 24, PX - 48, PX - 48);
+  ctx.globalAlpha = 1;
+  return canvas.toDataURL('image/png');
+}
+
+export const COVER_URLS = LABELS.map(([title, bg, fg]) => makeSleeveDataUrl(title, bg, fg));
+
 const SLOTS = COVER_URLS.length;
 
 /** @param {import('three').Texture[]} covers */

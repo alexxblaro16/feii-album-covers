@@ -1,15 +1,6 @@
-import heeUrl from './sounds/hee.mp3';
-import owUrl from './sounds/ow.mp3';
-import uhhUrl from './sounds/uhh.mp3';
-import snapUrl from './sounds/snap.mp3';
 
-const recordings = {
-  hee: heeUrl,
-  ow: owUrl,
-  whoo: uhhUrl,
-  hoo: uhhUrl,
-  snap: snapUrl,
-};
+// D8 strip (2026-11-30): commercial/unknown vocal samples removed; Web Audio synth only.
+const recordings = {};
 
 /** Respuesta de una sala pequeña para el roce de la suela. */
 function roomImpulse(ctx) {
@@ -82,7 +73,13 @@ export function createVoice() {
         squeak();
         return;
       }
-      const audio = new Audio(recordings[name]);
+      const url = recordings[name];
+      if (!url) {
+        // Samples stripped for D8; keep the call sites quiet.
+        squeak();
+        return;
+      }
+      const audio = new Audio(url);
       playing.add(audio);
       audio.addEventListener('ended', () => playing.delete(audio), { once: true });
       audio.addEventListener('error', () => {

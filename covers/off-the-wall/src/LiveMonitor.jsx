@@ -1,19 +1,17 @@
-// Monitor de plató: muestra la imagen de la portada con un piloto rojo.
+// Monitor de plató: pantalla de color con un piloto rojo.
+// D8 strip (2026-11-30): commercial sleeve texture removed.
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
 import {
   BoxGeometry,
   CylinderGeometry,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
-  SRGBColorSpace,
   SphereGeometry,
 } from 'three';
 
-const COVER_URL = new URL('../public/monitor-cover.jpg', import.meta.url).href;
 const SCREEN = 0.62;
 // Junto a la cámara del trípode, fuera del encuadre de la portada y girado
 // hacia quien mira el plató (sin tapar a Michael desde ninguna vista).
@@ -21,12 +19,9 @@ const POSITION = [-0.95, 0, 4.25];
 const ROT_Y = -0.73;
 
 export default function LiveMonitor() {
-  const texture = useTexture(COVER_URL, (image) => {
-    image.colorSpace = SRGBColorSpace;
-  });
   const res = useMemo(() => {
     return {
-      screenMat: new MeshBasicMaterial({ map: texture, toneMapped: false }),
+      screenMat: new MeshBasicMaterial({ color: '#2a2418', toneMapped: false }),
       body: new MeshStandardMaterial({ color: '#18181b', roughness: 0.5, metalness: 0.4 }),
       rec: new MeshBasicMaterial({ color: '#ff2a1f', toneMapped: false }),
       geo: {
@@ -37,7 +32,7 @@ export default function LiveMonitor() {
         dot: new SphereGeometry(0.014, 10, 8),
       },
     };
-  }, [texture]);
+  }, []);
   useEffect(
     () => () => {
       res.screenMat.dispose();

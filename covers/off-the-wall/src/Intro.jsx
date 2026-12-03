@@ -13,7 +13,6 @@ const TEXT = {
   en: { enter: 'Enter the set', tip: 'Turn the volume up: inside, the album plays and Michael dances.' },
 };
 const PROGRESS = [12, 45, 78, 100];
-const COVER_URL = new URL('../public/monitor-cover.jpg', import.meta.url).href;
 
 /**
  * @param {{ stage: number, entered: boolean, onEnter: () => void, lang: string }} props
@@ -27,7 +26,7 @@ export default function Intro({ stage, entered, onEnter, lang }) {
         {/* Anillo de carga alrededor del vinilo. */}
         <div className="otw__intro-ring" aria-hidden="true" />
         <div className="otw__intro-vinyl" aria-hidden="true">
-          <div className="otw__intro-label" style={{ backgroundImage: `linear-gradient(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3)), url("${COVER_URL}")` }}>
+          <div className="otw__intro-label" style={{ backgroundImage: `linear-gradient(135deg, #1a1520, #3a2a18 45%, #0e0e12)` }}>
             <span>Michael Jackson</span>
             <strong>OFF THE WALL</strong>
             <em>Epic · 1979</em>

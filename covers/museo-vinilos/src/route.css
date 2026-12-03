@@ -1,0 +1,592 @@
+/* Museo de vinilos: todo cuelga de .museo. La clase de ámbito vive en <html> mientras la ruta está montada.
+ * Dirección «cartela de sala»: la cartela del vinilo es el único papel claro; el resto es grafito discreto,
+ * sans del sistema (la fuente propia está pendiente), mono solo para teclas, rutas y porcentajes,
+ * y el amarillo solo para la acción (tecla E, botón principal, foco). Esquinas rectas en todo. */
+.museo {
+  --mc-ink: #f2f1ec;
+  --mc-ink-2: #b9b8b1;
+  --mc-surface: rgba(17, 17, 19, 0.88);
+  --mc-solid: #131315;
+  --mc-line: rgba(255, 255, 255, 0.14);
+  --mc-hover: rgba(255, 255, 255, 0.07);
+  --mc-accent: #ffd35a;
+  --mc-on-accent: #141416;
+  /* cartela: papel frío y tinta casi negra (texto oscuro sobre claro, como en sala) */
+  --mc-paper: #e9e9e5;
+  --mc-paper-ink: #141416;
+  --mc-paper-muted: #46464d;
+  --mc-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mc-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* franja inferior que ocupa la navegación de la galería (route-nav + selector, src/index.css) */
+  --mc-shell: 104px;
+  position: fixed;
+  inset: 0;
+  background: #0f0f11;
+  color: var(--mc-ink);
+  font-family: var(--mc-sans);
+  overflow: hidden;
+}
+.museo *,
+.museo *::before,
+.museo *::after {
+  box-sizing: border-box; /* anchos con min(90vw, …) no se salen de la pantalla por el padding */
+}
+.museo ::selection {
+  background: var(--mc-accent);
+  color: var(--mc-on-accent);
+}
+.museo__scene {
+  touch-action: none; /* el dedo mira, no desplaza la página */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* Piezas compartidas: panel de grafito, tecla y botón principal */
+.museo__title,
+.museo__credit,
+.museo__list details,
+.museo__help,
+.museo__tip,
+.museo__pad button {
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-line);
+}
+.museo kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font: 600 0.6875rem/1.4 var(--mc-mono);
+  color: var(--mc-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--mc-line);
+  white-space: nowrap;
+}
+.museo__loader button,
+.museo__notice button,
+.museo__tip--play button {
+  min-height: 44px;
+  padding: 0 18px;
+  font: 600 0.875rem var(--mc-sans);
+  color: var(--mc-on-accent);
+  background: var(--mc-accent);
+  border: 0;
+  cursor: pointer;
+}
+.museo__loader button:hover,
+.museo__notice button:hover,
+.museo__tip--play button:hover {
+  filter: brightness(1.07);
+}
+.museo__loader button:active,
+.museo__notice button:active,
+.museo__tip--play button:active {
+  transform: translateY(1px);
+}
+.museo a:focus-visible,
+.museo button:focus-visible,
+.museo summary:focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+}
+.museo a,
+.museo button,
+.museo summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Cabecera: título de sala y créditos */
+.museo__head {
+  position: absolute;
+  z-index: 3; /* por encima de la pantalla de carga: el nombre de la sala se ve mientras carga o si falla */
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  /* deja sitio al botón «Vinilos» de la derecha */
+  max-width: min(400px, calc(100vw - 32px - 140px));
+}
+.museo__title {
+  padding: 12px 16px;
+  pointer-events: none;
+}
+.museo__title h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.museo__title p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--mc-ink-2);
+}
+.museo__credit {
+  max-width: 100%;
+  font-size: 0.75rem;
+}
+.museo__credit summary {
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  color: var(--mc-ink-2);
+  font-weight: 600;
+}
+.museo__credit summary:hover {
+  background: var(--mc-hover);
+}
+.museo__credit p {
+  margin: 0;
+  padding: 0 12px 10px;
+  line-height: 1.5;
+  color: var(--mc-ink-2);
+}
+.museo__credit a {
+  color: var(--mc-ink);
+  text-underline-offset: 2px;
+}
+.museo__credit a:hover {
+  color: var(--mc-accent);
+}
+
+/* Punto de mira */
+.museo__cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.museo__cross::before,
+.museo__cross::after {
+  content: '';
+  position: absolute;
+  background: #fff;
+}
+.museo__cross::before {
+  left: 8px;
+  top: 0;
+  width: 2px;
+  height: 18px;
+}
+.museo__cross::after {
+  top: 8px;
+  left: 0;
+  height: 2px;
+  width: 18px;
+}
+.museo__cross[data-on='true']::before,
+.museo__cross[data-on='true']::after {
+  background: var(--mc-accent);
+}
+
+/* Avisos breves junto al punto de mira y durante la secuencia */
+.museo__tip {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 34px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.museo__tip:empty {
+  display: none;
+}
+.museo__tip--play {
+  top: auto;
+  bottom: var(--mc-shell);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.museo__tip--play span {
+  color: var(--mc-ink-2);
+}
+.museo__tip--play button {
+  pointer-events: auto; /* en táctil no hay Espacio: botón para saltar la secuencia */
+}
+
+/* Ayuda de teclado: teclas como teclas */
+.museo__help {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--mc-shell);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 14px;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 0.75rem;
+  color: var(--mc-ink-2);
+  pointer-events: none;
+}
+
+/* Lista accesible de vinilos (también la salida si la sala no carga) */
+.museo__list {
+  position: absolute;
+  z-index: 6; /* por encima del panel de error */
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  width: max-content;
+  max-width: min(70vw, 320px);
+}
+.museo__list details[open] {
+  background: var(--mc-solid); /* abierta, opaca: no se lee nada a través */
+  min-width: min(70vw, 280px);
+}
+.museo__list summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+}
+.museo__list summary::-webkit-details-marker {
+  display: none;
+}
+.museo__list summary:hover {
+  background: var(--mc-hover);
+}
+.museo__list ul {
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  border-top: 1px solid var(--mc-line);
+  /* nunca baja hasta la navegación de la galería */
+  max-height: min(60vh, calc(100dvh - 16px - 48px - var(--mc-shell) - 16px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.museo__list li + li button {
+  border-top: 1px solid var(--mc-line);
+}
+.museo__list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: left;
+  font: 600 0.875rem/1.35 var(--mc-sans);
+  color: var(--mc-ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.museo__list button:hover:not(:disabled) {
+  background: var(--mc-hover);
+}
+.museo__list button:disabled {
+  color: var(--mc-ink-2);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.museo__list small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--mc-ink-2);
+}
+.museo__empty {
+  font-size: 0.8125rem;
+  color: var(--mc-ink-2);
+  padding: 10px 14px;
+}
+
+/* Pantalla de carga y de error */
+.museo__loader {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: #0f0f11;
+  text-align: center;
+  padding: 24px;
+}
+.museo__loader p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--mc-ink-2);
+}
+.museo__loader .museo__loader-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--mc-ink);
+}
+.museo__pct {
+  font-family: var(--mc-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mc-ink);
+}
+/* progreso real de carga: una línea que se llena de izquierda a derecha */
+.museo__bar {
+  width: min(280px, 60vw);
+  height: 2px;
+  background: var(--mc-line);
+  overflow: hidden;
+}
+.museo__bar span {
+  display: block;
+  height: 100%;
+  background: var(--mc-accent);
+  transform-origin: left;
+  transition: transform 200ms ease-out;
+}
+
+/* Aviso de ruta no subida */
+.museo__notice {
+  position: absolute;
+  z-index: 7; /* por encima de la lista (6): el aviso manda mientras está abierto */
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 10px;
+  width: min(90vw, 420px);
+  padding: 20px 22px;
+  background: var(--mc-solid);
+  border: 1px solid var(--mc-line);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  text-align: left;
+}
+.museo__notice h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.museo__notice p {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mc-ink-2);
+}
+.museo__notice button {
+  justify-self: start;
+}
+
+/* Mando táctil: grafito; la E es la misma tecla amarilla de la cartela */
+.museo__pad {
+  position: absolute;
+  inset: auto 14px calc(var(--mc-shell) + 8px) 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 4;
+}
+.museo__dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 52px);
+  gap: 6px;
+  pointer-events: auto;
+}
+.museo__pad button {
+  font: 1rem var(--mc-sans);
+  color: var(--mc-ink);
+  touch-action: none; /* el mando mantiene pulsado: sin gestos del navegador */
+  pointer-events: auto;
+}
+.museo__pad button:active {
+  background: rgba(40, 40, 44, 0.95);
+}
+.museo__pad-KeyW { grid-column: 2; grid-row: 1; }
+.museo__pad-KeyA { grid-column: 1; grid-row: 2; }
+.museo__pad-KeyS { grid-column: 2; grid-row: 2; }
+.museo__pad-KeyD { grid-column: 3; grid-row: 2; }
+.museo__pad .museo__pad-act {
+  width: 64px;
+  height: 64px;
+  font: 700 1.25rem var(--mc-mono);
+  color: var(--mc-on-accent);
+  background: var(--mc-accent);
+  border: 0;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Cartela del vinilo: el único papel claro de la pantalla.
+ * Opaca y quieta (sin animación de entrada: si el punto de mira roza el borde de una funda, una entrada
+ * repetida la dejaría a medio aparecer). En escritorio va pegada al borde derecho, lejos de la funda apuntada. */
+.museo__card {
+  position: absolute;
+  z-index: 1;
+  right: max(24px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(260px, 26vw, 340px);
+  margin: 0;
+  padding: 16px 18px 14px;
+  display: grid;
+  gap: 6px;
+  background: var(--mc-paper);
+  color: var(--mc-paper-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  box-shadow: 0 14px 36px rgba(6, 5, 4, 0.5);
+  pointer-events: none;
+}
+.museo__card p {
+  margin: 0;
+}
+.museo__card-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.museo__card-who {
+  font-size: 0.8125rem;
+  color: var(--mc-paper-muted);
+}
+.museo__card-dek {
+  margin-top: 4px !important;
+  font-weight: 600;
+  max-width: 46ch;
+}
+.museo__card-body {
+  color: var(--mc-paper-muted);
+  max-width: 46ch;
+}
+.museo__card-status {
+  color: var(--mc-paper-muted);
+  font-size: 0.8125rem;
+}
+.museo__card-foot {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px !important;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 20, 22, 0.18);
+  font-size: 0.8125rem;
+}
+.museo__card-path {
+  font-family: var(--mc-mono);
+  font-size: 0.75rem;
+  color: var(--mc-paper-muted);
+}
+.museo__card-act {
+  font-weight: 600;
+}
+.museo__card-note {
+  color: var(--mc-paper-muted);
+}
+.museo__card kbd {
+  min-width: 1.6em;
+  text-align: center;
+  color: var(--mc-paper-ink);
+  background: var(--mc-accent);
+  border: 0;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Fundido de la secuencia y panel ?budget */
+.museo__fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.museo__budget {
+  position: absolute;
+  right: 16px;
+  top: 72px;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-line);
+  font: 0.75rem var(--mc-mono);
+}
+
+/* viñeta suave: oscurece los bordes y lleva la mirada al centro */
+.museo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.38) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museo__bar span {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .museo {
+    /* en móvil la navegación de la galería se apila en tres filas */
+    --mc-shell: 172px;
+  }
+  .museo__help {
+    display: none;
+  }
+  .museo__title h1 {
+    font-size: 1.0625rem;
+  }
+  .museo__title p {
+    font-size: 0.8125rem;
+  }
+  /* mientras se apunta a una funda, la cartela ocupa el sitio de la cabecera: arriba, lejos de la funda,
+     del mando y de la navegación de la galería; los créditos vuelven al dejar de apuntar */
+  .museo[data-label='on'] .museo__head {
+    visibility: hidden;
+  }
+  .museo__card {
+    left: 12px;
+    right: auto;
+    top: max(16px, env(safe-area-inset-top));
+    transform: none;
+    width: calc(100vw - 24px - 8px - 132px); /* deja libre el botón «Vinilos» */
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .museo__card-title {
+    font-size: 1.0625rem;
+  }
+  /* compacta: solo título, acción y nota; el resto sigue para lectores de pantalla */
+  .museo__card-who,
+  .museo__card-dek,
+  .museo__card-body,
+  .museo__card-status,
+  .museo__card-path {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .museo__card-foot {
+    margin-top: 2px !important;
+    padding-top: 6px;
+  }
+}

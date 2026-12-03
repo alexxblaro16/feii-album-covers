@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { covers } from './registry.js';
+import { endpointHref, siteEndpoints } from './siteEndpoints.js';
 
 /**
  * Collapsed-by-default project switcher. Fixed overlay — does not consume route
@@ -78,6 +79,12 @@ export default function ProjectSelector() {
       {open ? (
         <nav id={listId} className="project-select__panel" aria-label="All projects" onKeyDown={onListKeyDown}>
           <ul className="project-select__list">
+            <li>
+              <Link to="/" data-project-link onClick={() => close()}>
+                <span className="project-select__title">Gallery index</span>
+                <span className="project-select__slug">/</span>
+              </Link>
+            </li>
             {covers.map((cover) => (
               <li key={cover.slug}>
                 <Link
@@ -87,8 +94,21 @@ export default function ProjectSelector() {
                   onClick={() => close()}
                 >
                   <span className="project-select__title">{cover.title}</span>
+                  {cover.authors.length > 0 ? (
+                    <span className="project-select__authors">
+                      {cover.authors.map((handle) => `@${handle}`).join(' · ')}
+                    </span>
+                  ) : null}
                   <span className="project-select__slug">/covers/{cover.slug}</span>
                 </Link>
+              </li>
+            ))}
+            {siteEndpoints.map((endpoint) => (
+              <li key={endpoint.id}>
+                <a href={endpointHref(endpoint.path)} onClick={() => close()}>
+                  <span className="project-select__title">{endpoint.label}</span>
+                  <span className="project-select__slug">/{endpoint.path.replace(/\/$/, '')}</span>
+                </a>
               </li>
             ))}
           </ul>

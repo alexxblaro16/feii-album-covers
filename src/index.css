@@ -39,8 +39,47 @@ button:focus-visible {
 }
 
 .gallery .lede {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
   color: var(--fe-ink-muted);
+}
+
+/* ---- Index main nav: pages + static endpoints (not cover cards) ---- */
+
+.site-nav {
+  margin: 0 0 24px;
+  padding: 10px 12px;
+  border: 1px solid var(--fe-outline);
+  border-radius: 8px;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--fe-outline);
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--fe-ground) 92%, transparent);
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible {
+  border-color: var(--fe-accent);
+}
+
+.site-nav__link--current {
+  border-color: var(--fe-accent);
+  color: var(--fe-accent);
 }
 
 .exhibition {
@@ -86,6 +125,12 @@ button:focus-visible {
 
 .exhibition__title {
   font-weight: 600;
+}
+
+.exhibition__authors {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--fe-ink-muted);
 }
 
 .exhibition__concept {
@@ -318,6 +363,13 @@ button:focus-visible {
 .project-select__title {
   display: block;
   font-weight: 600;
+}
+
+.project-select__authors {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--fe-ink-muted);
 }
 
 .project-select__slug {

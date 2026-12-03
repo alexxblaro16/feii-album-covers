@@ -11,9 +11,8 @@ describe('Off the Wall artwork', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage });
     const covers = COVER_URLS.map((url) => ({ image: { url } }));
     const texture = createSleeves(covers);
-    expect(COVER_URLS.map((url) => url.split('/').pop())).toEqual([
-      'abc.jpg', 'christmas.jpg', 'the-jacksons.jpg', 'monitor-cover.jpg', 'diana-ross-presents.jpg',
-    ]);
+    expect(COVER_URLS).toHaveLength(5);
+    expect(COVER_URLS.every((url) => url.startsWith('data:image/png'))).toBe(true);
     expect(drawImage).toHaveBeenCalledTimes(5);
     covers.forEach((cover, index) => {
       expect(drawImage).toHaveBeenNthCalledWith(index + 1, cover.image, index * 512, 0, 512, 512);
@@ -29,7 +28,7 @@ describe('Off the Wall artwork', () => {
   it('shows the record while loading and only enables entry when ready', () => {
     const onEnter = vi.fn();
     const { container, rerender } = render(<Intro stage={1} entered={false} onEnter={onEnter} />);
-    expect(container.querySelector('.otw__intro-label').style.backgroundImage).toContain('monitor-cover.jpg');
+    expect(container.querySelector('.otw__intro-label').style.backgroundImage).toContain('linear-gradient');
     expect(screen.getByRole('button', { name: 'Entrar al plató' })).toBeDisabled();
     rerender(<Intro stage={3} entered={false} onEnter={onEnter} />);
     fireEvent.click(screen.getByRole('button', { name: 'Entrar al plató' }));

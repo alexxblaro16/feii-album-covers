@@ -91,10 +91,10 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Yellowtail&family=Mr+Daf
 /** Medios de las fichas: externos salvo los GIF locales de la tele. */
 const CARDS = {
   muscles:
-    'https://preview.redd.it/michael-with-muscles-his-pet-snake-v0-joz3ravdq66f1.jpg?width=495&format=pjpg&auto=webp&s=77d942cf450c25d9a240171a294dfa6cb55885bc',
+    '', // D8 strip: third-party Reddit photo removed (2026-11-30)
   studio54: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/54-ny.jpg/960px-54-ny.jpg',
   // El disco de oro del cuadro: la portada de The Jacksons (1976), la misma del tocadiscos.
-  gold: new URL('../public/the-jacksons.jpg', import.meta.url).href,
+  gold: '', // D8 strip: commercial sleeve removed (2026-11-30)
   // Thriller (1982). Los Grammy de Kenny Rogers de la misma ceremonia de 1980
   // (Wikimedia Commons, CC BY 2.0): no es el de Michael, y la ficha lo dice.
   grammy:
