@@ -9,7 +9,7 @@ Decisiones sobre código y activos propuestos por el asistente (Claude Code) par
 | Disco píxel estilo Minecraft generado en canvas (`discCanvas`) | design | REJECT | Andrea pidió que el disco no fuera estilo Minecraft y aportó el modelo del disco. Se eliminó el código. |
 | Texturas de 4096 px del disco (8,8 MB) | budget | REJECT | Demasiado peso para una ruta web; se redujeron a 2048 (color) y 1024 (normal y rugosidad): unos 270 KB en total. |
 | Exportar `room.glb` desde la sesión abierta de Blender | API truth | REJECT | Falló con `TimeoutError: [Errno 60]` leyendo una imagen temporal. Se exportó en modo headless desde una copia del `.blend`. |
-| Ilustraciones propias y un perro ladrando animado en lugar de las portadas | design | REJECT | Andrea: «tiene que ser exactamente como es el álbum verdadero y allí lo animas». Se quitaron `mosca.js` y los dibujos de `art.js`. La funda muestra la portada real (de la ruta del autor o de `public/locales/`, local) y, sin ella, una funda lisa con el título. La animación irá en la página de cada álbum. |
+| Ilustraciones propias y un perro ladrando animado en lugar de las portadas | design | REJECT | Andrea: «tiene que ser exactamente como es el álbum verdadero y allí lo animas». Se quitaron los dibujos de `art.js`; `mosca.js` sigue en el código y solo anima la portada real de mosca si su ruta publica una. La funda muestra la portada real (de la ruta del autor o de `public/locales/`, local) y, sin ella, una funda lisa con el título. La animación irá en la página de cada álbum. |
 | Pase de oclusión ambiental (GTAOPass) | budget | REJECT | Pesaba demasiado para una sala que debe ir ligera. Se quitó; queda un bloom suave. |
 | Tono ACES de la escena para las portadas | design | REJECT | Apagaba los azules puros y deformaba el color de las portadas. Se cambió a tono Neutral de Khronos y se aclaró una copia de la imagen de mosca. |
 | `pow()` con base negativa en el shader del destello | API truth | REJECT | Comportamiento indefinido en GLSL; se sustituyó por `exp(-d*d)`. |
@@ -34,6 +34,28 @@ Decisiones sobre código y activos propuestos por el asistente (Claude Code) par
 | Colisiones por cajas delimitadoras de Blender (`colliders.js`) | API truth | ACCEPT | Medidas desde Blender, comprobadas en el navegador: el sofá bloquea a x=1,22 (0,936 + radio 0,28). Son rectángulos, no la forma real. |
 | Altura del plato del tocadiscos `y=1,447` | API truth | ACCEPT | Medida lanzando rayos verticales al modelo: la superficie queda en 1,437. El primer valor supuesto (1,17) dejaba el disco dentro de la malla. |
 
-Pendiente: revisión por una sesión de Codex nueva (ver el informe de entrega).
+Revisión independiente: la descripción del PR #14 recoge «Auditoría independiente de código (Codex): PASA en la ronda 13».
+
+## AI Review Log
+
+El PR #14 se fusionó sin esta tabla en su descripción. Lo que sigue sale de las filas de arriba y de la descripción del PR.
+
+| What was AI-assisted | What I verified myself |
+| --- | --- |
+| Código de la ruta y preparación de activos 3D con Claude Code; auditoría de código con Codex. Comprobaciones hechas por los asistentes: lint, build y medidas en Chrome con GPU (ver filas de arriba y PR #14). | El 2026-11-30 Andrea abrió en Safari, en su Mac, la vista previa de esta versión (sala nueva de noche): «funciona». Vio capturas de la luz y la aprobó («esta bien ña luz»). Sin detalle de otras comprobaciones. Sus decisiones de diseño anotadas arriba: disco sin estilo Minecraft y portadas reales en las fundas (la segunda quedó sin efecto en lo publicado al retirarse las portadas comerciales por D8). |
+
+## Cambios posteriores a la fusión
+
+| Diff | Gate | Decision | Reason |
+| --- | --- | --- | --- |
+| Loft «Free Standard» bajo excepción educativa | rights | REJECT | Sustituido por «Winter Loft» (CC BY 4.0). Muebles, vinilos y tocadiscos conservan sus coordenadas. El script de Blender lo escribió Codex y lo ejecutó Claude Code. Colisiones y límites nuevos. Se quitaron las paredes añadidas en three.js y se recolocaron las lámparas de pie. |
+| Portada de la revista TIME y una revista de viajes pintadas en las texturas del modelo nuevo | rights | REJECT | La licencia CC BY del modelo no cubre esas imágenes: se tapan en el montaje. |
+| Dejar la luz horneada del modelo (materiales unlit) | design | REJECT | Andrea: las luces «tienen que venir solo de lamparas, como si fuera de noche». Los materiales de la sala pasan a recibir luz; se quitan la luz hemisférica y la tira suelta sobre el estante; alumbran dos lámparas de pie y las lámparas del modelo (sin luz de entorno en la sala; el disco conserva su propio reflejo). Excepción aprobada por Andrea al ver las capturas («esta bien la luz»): las fundas siguen sin depender de las lámparas para que se lean, y los brazos de Steve van atenuados. Brazos de Steve atenuados. |
+| Cámara de la secuencia en línea recta a través de la encimera y sus ramas | accessibility | REJECT | Codex lo reprodujo con los vinilos 01 y 05. La posición de agarre no pasa de x = 1,75 y, si el camino está tapado, la secuencia arranca desde la entrada. |
+| Fundas decorativas del mueble con el texto «Overnight Draft» y un aviso «All rights reserved» (según la auditoría, la página del modelo describe las fundas como ficticias) | rights | REJECT | Venían en las texturas del mueble desde la versión publicada. Se borran texto, aviso y logo; quedan formas y colores. |
+| Al saltar, la cámara atravesaba la parte baja de la escalera y el canto del ventanal | API truth | REJECT | Prueba contra los triángulos del GLB: 62 posiciones a menos de 0,12 m. Dos cajas añadidas a mano; repetida, 0 posiciones caminando y 0 saltando de 4463 muestreadas. Las lámparas de pie pasan a la misma lista de colisiones que usa la secuencia. |
+| Errores de precompilado y de captura del ratón ignorados en silencio | accessibility | REJECT | Aviso en consola; si el navegador rechaza el ratón, la ayuda dice que se mire arrastrando (probado forzando el rechazo). El fallo de precompilado no se ha forzado. |
+| Al correr junto a la escalera, salir de la caja nueva empujaba fuera de los límites | API truth | REJECT | Codex lo reprodujo (z hasta 2,28 con máximo 2,151). Si el resultado queda fuera o dentro de otra caja, no se avanza. |
+| Pantalla de error con el mensaje técnico y `room.glb`, y avisos de consola en producción | accessibility | REJECT | El visitante ve ahora una frase y la salida (lista de vinilos). El fallo de la sala se registra con `console.error`; disco, portada, precompilado, ratón y sonido dejan un aviso en consola que identifica el fallo; el de calidad solo sale en desarrollo. |
 
 Skills y herramientas de terceros consultadas (solo lectura, sin instalar): `CloudAI-X/threejs-skills` y `majidmanzarpour/threejs-game-skills` (cadena de post-proceso, luces de área, «game feel», presupuestos de render). Descartadas por exigir dependencias nuevas en `package.json`, que es del profesor: `pmndrs/postprocessing`, `N8AO`, `Depth Anything V2`.

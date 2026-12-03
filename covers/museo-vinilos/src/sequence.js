@@ -10,7 +10,7 @@
 // Con prefers-reduced-motion las fases duran una fracción y no hay giros, polvo ni notas.
 
 import * as THREE from 'three';
-import { PLATTER, TURNTABLE_STAND, EYE } from './colliders.js';
+import { PLATTER, TURNTABLE_STAND, EYE, SPAWN, STAND_MIN_X, clearLine } from './colliders.js';
 import { DISC_R, createDiscMaterial } from './disc.js';
 
 const PHASES = ['approach', 'grab', 'inspect', 'slide', 'walk', 'place', 'play', 'fade'];
@@ -119,7 +119,9 @@ export function createSequence({ scene, camera, arm, sfx, onImpact, onFade, onEn
       enter(r) {
         r.a = camera.position.clone();
         r.qa = camera.quaternion.clone();
-        r.stand = new THREE.Vector3(r.v.home.x, EYE, r.v.home.z + 1.15);
+        r.stand = new THREE.Vector3(Math.max(r.v.home.x, STAND_MIN_X), EYE, r.v.home.z + 1.15);
+        // si hay algo en medio (se eligió desde la lista, lejos), se arranca desde la entrada en vez de atravesarlo
+        if (!clearLine(r.a, r.stand)) r.a.set(SPAWN.x, EYE, SPAWN.z);
         tmpCam.position.copy(r.stand);
         tmpCam.lookAt(r.v.home);
         r.qb = tmpCam.quaternion.clone();

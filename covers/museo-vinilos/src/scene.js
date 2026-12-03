@@ -1,18 +1,17 @@
 // Sala 3D del museo en primera persona, de noche. Carga room.glb (el loft con el mueble de discos y los
 // estantes), pone una funda por cada vinilo y deja a Steve (la cámara) caminar, mirar y tocar.
-// La luz sale solo de lámparas: indirecta, cálida, rebotando en pared y techo.
+// Es de noche: la sala solo recibe luz de lámparas (las de pie y las que trae el modelo).
 // mountMuseum() devuelve el desmontaje: bucle, listeners, sonido, GPU y bloqueo del ratón.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { COLLIDERS as BASE_COLLIDERS, BOUNDS, SPAWN, EYE, RADIUS } from './colliders.js';
+import { COLLIDERS as BASE_COLLIDERS, BOUNDS, SPAWN, EYE, RADIUS, LAMPS } from './colliders.js';
 import { createSteveArm } from './steve.js';
 import { createSequence } from './sequence.js';
 import { createSfx } from './sfx.js';
@@ -110,7 +109,10 @@ export function mountMuseum(root, o) {
     renderer.setRenderTarget(composer.renderTarget1);
     let p;
     try {
-      p = renderer.compileAsync(scene, camera).catch(() => {});
+      p = renderer.compileAsync(scene, camera).catch((e) => {
+        // sin precompilado los shaders se compilan al primer uso: la sala sigue funcionando
+        console.warn('[museo] precompilado fallido:', e?.message);
+      });
     } finally {
       renderer.setRenderTarget(prev);
     }
@@ -146,7 +148,7 @@ export function mountMuseum(root, o) {
   const room = new RoomEnvironment();
   const envTarget = pmrem.fromScene(room, 0.04);
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.05;
+  scene.environmentIntensity = 0; // de noche no hay luz de entorno: solo lámparas (el disco usa su propio envMap)
   cleanups.push(() => {
     envTarget.dispose();
     pmrem.dispose();
@@ -156,9 +158,7 @@ export function mountMuseum(root, o) {
     });
   });
 
-  /* ---------- Luz: solo lámparas, indirecta y cálida ---------- */
-  scene.add(new THREE.HemisphereLight(0x33446c, 0x14100c, 0.34)); // resplandor de ciudad por el ventanal, muy bajo
-
+  /* ---------- Luz: de noche, y solo de lámparas ---------- */
   const lampWood = new THREE.MeshStandardMaterial({ color: 0x1d1611, roughness: 0.7 });
   const lampShade = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.8, 0.38), fog: false }); // >1: brilla con el bloom
   // base, poste y tapa en una sola malla (una llamada de dibujo en vez de tres); la pantalla va aparte porque brilla
@@ -173,51 +173,28 @@ export function mountMuseum(root, o) {
     lampShade.dispose();
   });
 
-  /**
-   * Lámpara de pie. glow: luz difusa alrededor. wash: foco a la pared (la luz que rebota). ceiling: foco al techo.
-   * @param {number} x @param {number} z @param {[number, number, number]} wall @param {boolean} ceiling
-   */
-  function addLamp(x, z, wall, ceiling) {
+  /** Luz puntual de una lámpara. @param {number} x @param {number} y @param {number} z @param {number} power @param {number} reach */
+  function glow(x, y, z, power, reach) {
+    const light = new THREE.PointLight(0xffc08a, power, reach, 1.6);
+    light.position.set(x, y, z);
+    scene.add(light);
+  }
+
+  /** Lámpara de pie. @param {number} x @param {number} z */
+  function addLamp(x, z) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.add(new THREE.Mesh(lampGeo.wood, lampWood), new THREE.Mesh(lampGeo.shade, lampShade));
     scene.add(g);
-    const wash = new THREE.SpotLight(0xff9a45, 40, 9, 0.85, 0.9, 1.3);
-    wash.position.set(x, 1.6, z);
-    wash.target.position.set(...wall);
-    scene.add(wash, wash.target);
-    if (ceiling) {
-      const up = new THREE.SpotLight(0xffb36b, 34, 11, 1.1, 1, 1.4);
-      up.position.set(x, 1.85, z);
-      up.target.position.set(x, 7.4, z);
-      scene.add(up, up.target);
-    }
-    colliders.push([x - 0.22, x + 0.22, z - 0.22, z + 0.22, 'lámpara']);
+    glow(x, 1.62, z + 0.25, 5, 7);
   }
-  addLamp(0.3, -4.0, [0.3, 2.4, -4.75], false); // junto a los estantes, lava el ladrillo del fondo
-  addLamp(4.3, -2.9, [4.9, 2.4, -2.9], false); // junto al tocadiscos, lava la pared derecha
-  addLamp(1.6, 2.4, [4.9, 2.2, 2.4], true); // junto al sofá, lava techo y pared
-
-  // tira de luz sobre los estantes
-  const stripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.3, 0.9), fog: false });
-  const stripGeo = new THREE.BoxGeometry(2.2, 0.03, 0.03);
-  const strip = new THREE.Mesh(stripGeo, stripMat);
-  strip.position.set(1.9, 2.2, -4.5);
-  scene.add(strip);
-  // luz de área suave sobre las fundas (solo la leen los materiales estándar)
-  RectAreaLightUniformsLib.init();
-  // las tablas de luz de área son globales de three (variante FLOAT o HALF según la extensión de la GPU): se guardan aquí las
-  // referencias de ESTE montaje y se liberan de la GPU al salir; si otro montaje las sustituye, el cleanup no toca las suyas
-  const ltc = ['LTC_FLOAT_1', 'LTC_FLOAT_2', 'LTC_HALF_1', 'LTC_HALF_2'].map((k) => THREE.UniformsLib[k]).filter(Boolean);
-  cleanups.push(() => ltc.forEach((t) => t.dispose()));
-  const stripLight = new THREE.RectAreaLight(0xffc27a, 9, 2.2, 0.12);
-  stripLight.position.set(1.9, 2.17, -4.42);
-  stripLight.lookAt(1.9, 0.95, -3.9);
-  scene.add(stripLight);
-  cleanups.push(() => {
-    stripGeo.dispose();
-    stripMat.dispose();
-  });
+  LAMPS.forEach(([x, z]) => addLamp(x, z));
+  // apliques y lámparas que ya trae la sala (posiciones medidas en room.glb)
+  glow(0.6, 2.1, -4.3, 4, 6); // aplique junto a las fundas
+  glow(-2.05, 2.1, -4.3, 3, 6); // aplique del fondo
+  glow(0.8, 2.65, -1.4, 4, 6); // barra de luz de la cocina
+  glow(-0.3, 2.5, -1.2, 5, 6); // la misma barra, sobre la encimera
+  glow(4.3, 5.9, -1.2, 9, 10); // luminaria del techo
 
   /* ---------- Brazo, sonido y secuencia ---------- */
   const arm = createSteveArm(camera);
@@ -249,11 +226,16 @@ export function mountMuseum(root, o) {
 
   /* ---------- Entrada ---------- */
   const lockSupported = typeof canvas.requestPointerLock === 'function';
+  /** Sin bloqueo del ratón se mira arrastrando: la ayuda en pantalla lo dice. */
+  const lockFailed = (e) => {
+    console.warn('[museo] sin bloqueo del ratón:', e?.message);
+    if (!signal.aborted) o.onLockFail?.();
+  };
   const requestLock = () => {
     try {
-      canvas.requestPointerLock()?.catch?.(() => {});
-    } catch {
-      /* sin bloqueo del ratón: arrastrar para mirar */
+      canvas.requestPointerLock()?.catch?.(lockFailed);
+    } catch (e) {
+      lockFailed(e);
     }
   };
   on(document, 'pointerlockchange', () => {
@@ -374,7 +356,10 @@ export function mountMuseum(root, o) {
         }
       }
     }
-    return [x, z];
+    // salir de una caja puede empujar fuera de la sala o dentro de otra: en ese caso no se avanza
+    const inside = x >= BOUNDS.minX && x <= BOUNDS.maxX && z >= BOUNDS.minZ && z <= BOUNDS.maxZ;
+    const clear = colliders.every(([x0, x1, z0, z1]) => (x - clamp(x, x0, x1)) ** 2 + (z - clamp(z, z0, z1)) ** 2 >= (RADIUS - 0.001) ** 2);
+    return inside && clear ? [x, z] : [state.x, state.z];
   }
 
   function walk(dt) {
@@ -476,30 +461,30 @@ export function mountMuseum(root, o) {
     }
   }
 
-  /** El loft de origen tiene el lado derecho y el frente abiertos: se cierran con ladrillo del propio modelo. */
-  function closeRoom(sceneRoot) {
-    let brick = null;
+  /**
+   * room.glb llega «unlit» (con la luz pintada en sus texturas). Para que de noche solo alumbren las lámparas, cada material
+   * pasa a recibir luz; los cuerpos luminosos de las lámparas se quedan encendidos.
+   */
+  function nightfall(sceneRoot) {
+    const cache = new Map();
     sceneRoot.traverse((n) => {
-      if (!brick && n.isMesh && n.name.startsWith('Cube_') && n.material?.map) brick = n.material.map;
-    });
-    const map = brick ? brick.clone() : null;
-    if (map) {
-      map.wrapS = map.wrapT = THREE.RepeatWrapping;
-      map.repeat.set(7, 3);
-      map.needsUpdate = true;
-    }
-    const mat = new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0x6b3b2c, roughness: 0.95 });
-    const wall = (w, h, x, y, z, ry) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      m.position.set(x, y, z);
-      m.rotation.y = ry;
-      scene.add(m);
-    };
-    wall(15.4, 7.6, 4.78, 3.8, 2.8, -Math.PI / 2); // lado derecho, mira a -x (pegado al ladrillo del fondo, que acaba en 4,8)
-    wall(9.8, 7.6, 0, 3.8, 10.35, Math.PI); // frente, mira a -z
-    cleanups.push(() => {
-      mat.dispose();
-      map?.dispose();
+      if (!n.isMesh || !n.material?.isMeshBasicMaterial) return;
+      const old = n.material;
+      if (!cache.has(old)) {
+        let next;
+        if (/^(Emissive|WandLeuchte)/.test(old.name)) {
+          next = old;
+          next.color.setRGB(1.5, 1.05, 0.6); // >1: brilla con el bloom
+        } else {
+          next = new THREE.MeshStandardMaterial({
+            name: old.name, map: old.map, color: old.color, roughness: 0.92, metalness: 0,
+            transparent: old.transparent, opacity: old.opacity, alphaTest: old.alphaTest, side: old.side,
+          });
+          old.dispose();
+        }
+        cache.set(old, next);
+      }
+      n.material = cache.get(old);
     });
   }
 
@@ -521,7 +506,7 @@ export function mountMuseum(root, o) {
     }
     scene.add(gltf.scene);
     gltf.scene.updateMatrixWorld(true);
-    closeRoom(gltf.scene);
+    nightfall(gltf.scene);
     const aniso = renderer.capabilities.getMaxAnisotropy();
 
     // disco 3D de la secuencia (sin él, el disco sale como un cilindro liso)
@@ -541,8 +526,8 @@ export function mountMuseum(root, o) {
         warm.material.map?.dispose(); // el programa no depende de que la textura esté subida
         cleanups.push(() => warm.material.dispose());
         await seq.warm(compileSafe, warm.material);
-      } catch {
-        /* sin precompilado: se compila al primer uso */
+      } catch (e) {
+        console.warn('[museo] precompilado del disco fallido:', e?.message);
       }
       if (signal.aborted) return;
     } catch (e) {
@@ -691,7 +676,7 @@ export function mountMuseum(root, o) {
         if (gov.low >= 2 && gov.level < 3) {
           gov.low = 0;
           applyQuality(gov.level + 1);
-          console.info(`[museo] calidad bajada al nivel ${gov.level} (fps < 38)`);
+          if (import.meta.env.DEV) console.info(`[museo] calidad bajada al nivel ${gov.level} (fps < 38)`);
         }
         api.debug.quality = gov.level;
       }
@@ -717,8 +702,8 @@ export function mountMuseum(root, o) {
       // precompila los shaders con todas las luces antes del primer fotograma (evita el tirón al empezar)
       try {
         await compileSafe();
-      } catch {
-        /* sin compileAsync: se compila al vuelo */
+      } catch (e) {
+        console.warn('[museo] precompilado de la sala fallido:', e?.message);
       }
       if (signal.aborted) return;
       renderer.setAnimationLoop(tick);

@@ -21,7 +21,7 @@ export function createSfx() {
       out.gain.value = muted ? 0 : 0.35;
       out.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') ctx.resume().catch((e) => console.warn('[museo] sonido sin activar:', e?.message));
     return true;
   }
 
@@ -116,7 +116,7 @@ export function createSfx() {
     },
     dispose() {
       this.stopCrackle();
-      ctx?.close().catch(() => {});
+      ctx?.close().catch((e) => console.warn('[museo] sonido sin cerrar:', e?.message));
       ctx = null;
     },
   };

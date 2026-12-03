@@ -61,7 +61,7 @@ export function createSteveArm(camera) {
   const textures = [sideTexture(0.92, 7), sideTexture(0.7, 11), sideTexture(1, 13), sideTexture(0.8, 17), capTexture(SLEEVE, 1, 3), capTexture(SKIN, 0.85, 5)];
   // caras de BoxGeometry: +x, -x, +y (extremo del hombro), -y (la mano), +z, -z
   // un solo material en todas las caras = una llamada de dibujo por brazo (con 6 eran 6)
-  const mats = [new THREE.MeshBasicMaterial({ map: textures[0] })];
+  const mats = [new THREE.MeshBasicMaterial({ map: textures[0], color: 0x9a8272 })];
   const geo = new THREE.BoxGeometry(W, LEN, W);
 
   function build() {
