@@ -23,6 +23,8 @@ export function createVoice() {
   function squeak() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
+      // Sin Web Audio (navegadores antiguos o el entorno de pruebas) no suena nada.
+      if (!Ctx) return;
       ctx = new Ctx();
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);

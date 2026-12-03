@@ -3,6 +3,8 @@
 import { CanvasTexture, PlaneGeometry, RingGeometry, SRGBColorSpace } from 'three';
 
 const PX = 512;
+const EMPTY_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const LABELS = [
   ['ABC', '#1a1a2e', '#e8e8f0'],
   ['Christmas', '#2a1010', '#f0d0d0'],
@@ -15,6 +17,8 @@ function makeSleeveDataUrl(title, bg, fg) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = PX;
   const ctx = canvas.getContext('2d');
+  // Sin lienzo 2D (el entorno de pruebas) queda un PNG vacío de 1 × 1.
+  if (!ctx) return EMPTY_PNG;
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, PX, PX);
   ctx.fillStyle = fg;
