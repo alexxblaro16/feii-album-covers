@@ -1,0 +1,1 @@
+import{r as t}from"./index-BacWoQq8.js";function o(){const[n,c]=t.useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);return t.useEffect(()=>{const e=window.matchMedia("(prefers-reduced-motion: reduce)"),r=()=>c(e.matches);return e.addEventListener("change",r),()=>e.removeEventListener("change",r)},[]),n}export{o as u};
