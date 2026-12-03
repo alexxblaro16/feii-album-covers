@@ -3,22 +3,23 @@
 //    de neón rosa con notas musicales por el que corre un personaje
 //    inventado (un muñequito con sombrero), el título del juego
 //    y el «INSERT COIN» que se enciende y se apaga. Juego inventado.
-//  - La tele: alterna los GIF remotos de Billie Jean y Thriller sobre la
-//    pantalla 3D sin dibujarlos en el lienzo (Pinterest no permite CORS).
+//  - La tele: tres escenas que se alternan cada 9 s: dos propias dibujadas en
+//    código, «Noche de baile» (un robot bailarín inventado) y «Noche de
+//    niebla» (luna, niebla y murciélagos), y unas «Noticias» con el vídeo real
+//    de Michael en la Casa Blanca el 14/05/1984 (White House Television Office,
+//    dominio público; ../public/casa-blanca-1984.webm, sin sonido).
 // Las texturas se repintan unas 24 veces por segundo. Dos llamadas de dibujo.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import { CanvasTexture, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
-import { advanceGifAfterLoop } from './gifSequence.js';
 
 const ARCADE = { position: [3.7, 1.36, 9.588], rotation: [0.12, Math.PI, 0], size: [0.5, 0.4] };
 const TV = { position: [2.6, 0.75, 9.695], rotation: [0, Math.PI, 0], size: [0.46, 0.34] };
-export const BILLIE_JEAN_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='; // D8 strip: third-party GIF hotlink removed (2026-11-30)
-export const THRILLER_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='; // D8 strip: third-party GIF hotlink removed (2026-11-30)
-const TV_GIFS = [BILLIE_JEAN_GIF, THRILLER_GIF];
-const TV_GIF_LOOP_DURATIONS_MS = [3960, 2080];
+/** Segundos de cada escena de la tele. */
+const TV_SCENE_SECONDS = 9;
+/** Vídeo de dominio público de las «Noticias» (8,5 s, en bucle). */
+const NEWS_URL = new URL('../public/casa-blanca-1984.webm', import.meta.url).href;
 
 /** Laberinto (1 = pared) de 15 x 11 casillas. */
 const MAZE = [
@@ -111,89 +112,174 @@ function drawArcade(c, w, h, t) {
   }
 }
 
-function drawTv(c, w, h, t, image) {
-  if (image && (image.displayWidth > 0 || image.naturalWidth > 0)) {
-    c.fillStyle = '#080808';
-    c.fillRect(0, 0, w, h);
-    c.drawImage(image, 0, 0, w, h);
-    return;
-  }
-  // Atardecer violeta y rosa sobre la silueta de una ciudad.
-  const sky = c.createLinearGradient(0, 0, 0, h * 0.5);
-  sky.addColorStop(0, '#3a2048');
-  sky.addColorStop(0.6, '#8a4a78');
-  sky.addColorStop(1, '#c97a8c');
-  c.fillStyle = sky;
-  c.fillRect(0, 0, w, h * 0.5);
-  c.fillStyle = '#2a1a34';
-  for (let i = 0; i < 14; i += 1) {
-    const bw = w * (0.04 + ((i * 37) % 5) * 0.012);
-    const bh = h * (0.06 + ((i * 53) % 7) * 0.025);
-    c.fillRect(w * (i / 14) + ((i * 13) % 7), h * 0.5 - bh, bw, bh);
-  }
-  // Ventanas encendidas de la ciudad.
-  c.fillStyle = 'rgb(255 220 180 / 0.6)';
-  for (let i = 0; i < 26; i += 1) c.fillRect((i * 97) % w, h * 0.38 + ((i * 41) % 30), 2, 2);
-  // Agua oscura y, en diagonal, la acera gris.
-  c.fillStyle = '#141018';
-  c.fillRect(0, h * 0.5, w, h * 0.5);
-  c.fillStyle = '#6b6870';
+/** Robot bailarín inventado: cabeza de caja con antena, ojos de luz y brazos que se mueven. */
+function drawRobot(c, x, y, u, t) {
+  const bob = Math.abs(Math.sin(t * 4)) * u * 0.6;
+  const arm = Math.sin(t * 4);
+  const leg = Math.sin(t * 4 + 1);
+  y -= bob;
+  c.lineCap = 'round';
+  c.strokeStyle = '#2f3540';
+  c.lineWidth = u * 0.9;
+  // Piernas y brazos.
   c.beginPath();
-  c.moveTo(0, h * 0.62);
-  c.lineTo(w * 0.35, h * 0.5);
-  c.lineTo(w, h * 0.68);
-  c.lineTo(w, h);
-  c.lineTo(0, h);
+  c.moveTo(x - u * 1.2, y - u * 4);
+  c.lineTo(x - u * 1.6 - leg * u, y);
+  c.moveTo(x + u * 1.2, y - u * 4);
+  c.lineTo(x + u * 1.6 - leg * u, y);
+  c.moveTo(x - u * 2.2, y - u * 8);
+  c.lineTo(x - u * 4, y - u * (9.5 + arm * 2.5));
+  c.moveTo(x + u * 2.2, y - u * 8);
+  c.lineTo(x + u * 4, y - u * (9.5 - arm * 2.5));
+  c.stroke();
+  // Cuerpo con un panel de luces y cabeza de caja con antena.
+  c.fillStyle = '#ffb020';
+  c.fillRect(x - u * 2.4, y - u * 9.2, u * 4.8, u * 5.4);
+  ['#ff4d8d', '#3ee6c8', '#7a7cff'].forEach((col, k) => {
+    c.fillStyle = Math.floor(t * 6 + k) % 3 === k ? col : '#5b4320';
+    c.fillRect(x - u * 1.6 + k * u * 1.2, y - u * 7.4, u * 0.8, u * 0.8);
+  });
+  c.fillStyle = '#d8dde6';
+  c.fillRect(x - u * 1.8, y - u * 12.6, u * 3.6, u * 3.2);
+  c.fillStyle = '#3ee6c8';
+  c.fillRect(x - u * 1.2, y - u * 11.6, u * 0.8, u * 0.8);
+  c.fillRect(x + u * 0.4, y - u * 11.6, u * 0.8, u * 0.8);
+  c.strokeStyle = '#d8dde6';
+  c.lineWidth = u * 0.3;
+  c.beginPath();
+  c.moveTo(x, y - u * 12.6);
+  c.lineTo(x, y - u * 14);
+  c.stroke();
+  c.fillStyle = '#ff4d8d';
+  c.beginPath();
+  c.arc(x, y - u * 14.2, u * 0.5, 0, Math.PI * 2);
   c.fill();
-  // Papeles tirados por el suelo.
-  c.fillStyle = '#d9d6dc';
-  [[0.06, 0.8], [0.14, 0.9], [0.1, 0.72], [0.22, 0.95]].forEach(([u, v]) => c.fillRect(w * u, h * v, 7, 3));
-  // La silueta camina hacia la cámara y cada baldosa que pisa se enciende.
-  const k = (t * 0.12) % 1;
-  const fx = w * (0.32 + k * 0.25);
-  const fy = h * (0.6 + k * 0.28);
-  const sc = 0.7 + k * 0.6;
-  const tile = Math.floor(k * 6);
-  for (let i = 0; i <= tile; i += 1) {
-    const kk = (i + 0.5) / 6;
-    const glow = i === tile ? 1 : Math.max(0, 0.6 - (tile - i) * 0.25);
-    if (glow <= 0) continue;
-    c.fillStyle = `rgb(255 250 235 / ${glow})`;
-    const tx = w * (0.32 + kk * 0.25);
-    const ty = h * (0.6 + kk * 0.28) + 4;
-    const ts = 18 * (0.7 + kk * 0.6);
+}
+
+/** Escena 1, «Noche de baile»: pista de colores, focos que barren y el robot. */
+function drawDance(c, w, h, t) {
+  c.fillStyle = '#120a24';
+  c.fillRect(0, 0, w, h);
+  // Focos que barren de lado a lado.
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  [[0.2, '#ff4d8d'], [0.8, '#3ee6c8']].forEach(([u, col], k) => {
+    const sway = Math.sin(t * 0.9 + k * 2) * w * 0.25;
+    const g = c.createLinearGradient(w * u, 0, w * u + sway, h);
+    g.addColorStop(0, `${col}88`);
+    g.addColorStop(1, `${col}00`);
+    c.fillStyle = g;
     c.beginPath();
-    c.moveTo(tx - ts, ty);
-    c.lineTo(tx, ty - ts * 0.35);
-    c.lineTo(tx + ts, ty);
-    c.lineTo(tx, ty + ts * 0.35);
+    c.moveTo(w * u - 6, 0);
+    c.lineTo(w * u + 6, 0);
+    c.lineTo(w * u + sway + 50, h);
+    c.lineTo(w * u + sway - 50, h);
+    c.fill();
+  });
+  c.restore();
+  // Pista: baldosas que se encienden al ritmo.
+  const rows = 4;
+  const cols = 8;
+  const top = h * 0.58;
+  for (let r = 0; r < rows; r += 1) {
+    for (let k = 0; k < cols; k += 1) {
+      const on = (k + r + Math.floor(t * 3)) % 4 === 0;
+      c.fillStyle = on ? ['#ff4d8d', '#ffb020', '#3ee6c8', '#7a7cff'][(k + r) % 4] : (k + r) % 2 ? '#22163a' : '#1a1030';
+      c.fillRect((k * w) / cols, top + (r * (h - top)) / rows, w / cols - 1, (h - top) / rows - 1);
+    }
+  }
+  drawRobot(c, w * 0.5, h * 0.86, h * 0.032, t);
+  // Estrellitas que parpadean.
+  for (let i = 0; i < 18; i += 1) {
+    const a = (Math.sin(t * 3 + i * 1.7) + 1) / 2;
+    c.fillStyle = `rgb(255 255 255 / ${a * 0.8})`;
+    c.fillRect((i * 71) % w, (i * 37) % (h * 0.45), 2, 2);
+  }
+}
+
+/** Escena 2, «Noche de niebla»: luna, árbol pelado, niebla y murciélagos, en blanco y negro. */
+function drawFog(c, w, h, t) {
+  const sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#0b0b0b');
+  sky.addColorStop(1, '#3a3a3a');
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = '#e8e8e8';
+  c.beginPath();
+  c.arc(w * 0.72, h * 0.3, h * 0.16, 0, Math.PI * 2);
+  c.fill();
+  // Colina y árbol pelado.
+  c.fillStyle = '#111111';
+  c.beginPath();
+  c.moveTo(0, h);
+  c.quadraticCurveTo(w * 0.3, h * 0.62, w, h * 0.8);
+  c.lineTo(w, h);
+  c.fill();
+  c.strokeStyle = '#111111';
+  c.lineCap = 'round';
+  const branch = (x, y, len, ang, d) => {
+    if (d === 0) return;
+    const x2 = x + Math.cos(ang) * len;
+    const y2 = y + Math.sin(ang) * len;
+    c.lineWidth = d * 1.4;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x2, y2);
+    c.stroke();
+    branch(x2, y2, len * 0.7, ang - 0.45, d - 1);
+    branch(x2, y2, len * 0.7, ang + 0.4, d - 1);
+  };
+  branch(w * 0.2, h * 0.78, h * 0.18, -Math.PI / 2, 5);
+  // Murciélagos en vuelo.
+  c.fillStyle = '#050505';
+  for (let i = 0; i < 4; i += 1) {
+    const bx = ((t * 40 + i * 90) % (w + 40)) - 20;
+    const by = h * (0.2 + 0.08 * i) + Math.sin(t * 3 + i) * 6;
+    const flap = Math.sin(t * 14 + i) * 5;
+    c.beginPath();
+    c.moveTo(bx, by);
+    c.lineTo(bx - 9, by - 4 - flap);
+    c.lineTo(bx - 4, by + 1);
+    c.lineTo(bx, by - 2);
+    c.lineTo(bx + 4, by + 1);
+    c.lineTo(bx + 9, by - 4 - flap);
     c.fill();
   }
-  // Silueta: pantalón y chaqueta negros, camisa rosa y calcetines blancos.
-  const step = Math.sin(t * 6);
-  const u = 6 * sc;
-  c.fillStyle = '#0d0b0e';
-  c.fillRect(fx - u * 0.9 + step * u * 0.4, fy - u * 3, u * 0.8, u * 3);
-  c.fillRect(fx + u * 0.1 - step * u * 0.4, fy - u * 3, u * 0.8, u * 3);
-  c.fillRect(fx - u * 1.5, fy - u * 6.4, u * 3, u * 3.6);
-  c.fillStyle = '#e48aa0';
-  c.fillRect(fx - u * 0.5, fy - u * 6.3, u, u * 2.8);
-  c.fillStyle = '#5a3a2c';
-  c.beginPath();
-  c.arc(fx, fy - u * 7.2, u * 0.8, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = '#0d0b0e';
-  c.beginPath();
-  c.arc(fx, fy - u * 7.6, u * 0.85, Math.PI, 0);
-  c.fill();
+  // Niebla en capas que se desliza.
+  for (let k = 0; k < 3; k += 1) {
+    c.fillStyle = `rgb(220 220 220 / ${0.1 + k * 0.05})`;
+    for (let i = -1; i < 6; i += 1) {
+      const fx = ((t * (8 + k * 5) + i * 80) % (w + 80)) - 40;
+      c.beginPath();
+      c.ellipse(fx, h * (0.82 + k * 0.05), 60, 12, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+}
+
+/** Escena 3, «Noticias»: el vídeo de la Casa Blanca con su rótulo de informativo. */
+function drawNews(c, w, h, video) {
+  c.fillStyle = '#060606';
+  c.fillRect(0, 0, w, h);
+  if (video && video.readyState >= 2) c.drawImage(video, 0, 0, w, h);
+  c.fillStyle = 'rgb(160 20 30 / 0.9)';
+  c.fillRect(0, h * 0.8, w, h * 0.12);
   c.fillStyle = '#ffffff';
-  c.fillRect(fx - u * 0.9 + step * u * 0.4, fy - u * 0.4, u * 0.8, u * 0.4);
-  c.fillRect(fx + u * 0.1 - step * u * 0.4, fy - u * 0.4, u * 0.8, u * 0.4);
-  // Rótulo, rayas de tubo y un leve parpadeo.
+  c.textAlign = 'left';
+  c.font = `600 ${h * 0.055}px sans-serif`;
+  c.fillText('Casa Blanca · 14 de mayo de 1984', w * 0.04, h * 0.875);
+}
+
+function drawTv(c, w, h, t, video) {
+  const scene = Math.floor(t / TV_SCENE_SECONDS) % 3;
+  if (scene === 0) drawDance(c, w, h, t);
+  else if (scene === 1) drawFog(c, w, h, t);
+  else drawNews(c, w, h, video);
+  // Rótulo de la escena, rayas de tubo y un leve parpadeo.
   c.textAlign = 'left';
   c.fillStyle = 'rgb(255 255 255 / 0.85)';
   c.font = `${h * 0.07}px sans-serif`;
-  c.fillText('Billie Jean · 1983', w * 0.05, h * 0.1);
+  c.fillText(['Canal 6 · Noche de baile', 'Canal 6 · Noche de niebla', 'Canal 6 · Noticias'][scene], w * 0.05, h * 0.1);
   c.fillStyle = 'rgb(0 0 0 / 0.22)';
   for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1.5);
   c.fillStyle = `rgb(255 255 255 / ${0.02 + Math.random() * 0.03})`;
@@ -202,18 +288,6 @@ function drawTv(c, w, h, t, image) {
 
 /** @param {{ reduced: boolean }} props */
 export default function CornerScreens({ reduced }) {
-  const [gifIndex, setGifIndex] = useState(0);
-  const [loadedGifIndex, setLoadedGifIndex] = useState(-1);
-  useEffect(() => {
-    if (reduced || loadedGifIndex !== gifIndex) return undefined;
-    let loopsCompleted = 0;
-    const timer = window.setInterval(() => {
-      const next = advanceGifAfterLoop(gifIndex, loopsCompleted, TV_GIFS.length);
-      loopsCompleted = next.loopsCompleted;
-      if (next.gifIndex !== gifIndex) setGifIndex(next.gifIndex);
-    }, TV_GIF_LOOP_DURATIONS_MS[gifIndex]);
-    return () => window.clearInterval(timer);
-  }, [gifIndex, loadedGifIndex, reduced]);
   const res = useMemo(() => {
     const make = (w, h) => {
       const canvas = document.createElement('canvas');
@@ -240,48 +314,45 @@ export default function CornerScreens({ reduced }) {
     },
     [res],
   );
+  // El vídeo de las «Noticias»: sin sonido y en bucle. Se crea dentro del
+  // efecto (con useMemo, el doble montaje de React en desarrollo lo dejaba sin
+  // fuente) y se libera al salir.
+  const news = useRef(/** @type {HTMLVideoElement | null} */ (null));
+  useEffect(() => {
+    if (reduced) return undefined;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.src = NEWS_URL;
+    video.play().catch((error) => console.error('No se pudo poner el vídeo de la tele:', error));
+    news.current = video;
+    return () => {
+      news.current = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [reduced]);
   const last = useRef(-1);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (t - last.current < 1 / 24) return;
     last.current = t;
-    paintScreens(res, reduced ? 1 : t);
+    paintScreens(res, reduced ? 1 : t, news.current);
   });
   return (
     <group>
       <mesh geometry={res.geo.arcade} material={res.arcade.mat} position={ARCADE.position} rotation={ARCADE.rotation} />
       <mesh geometry={res.geo.tv} material={res.tv.mat} position={TV.position} rotation={TV.rotation} />
-      <Html
-        transform
-        position={[TV.position[0], TV.position[1], TV.position[2] - 0.002]}
-        rotation={TV.rotation}
-        distanceFactor={4}
-        pointerEvents="none"
-        style={{ display: reduced ? 'none' : 'block' }}
-      >
-        <div style={{ width: `${TV.size[0] * 100}px`, height: `${TV.size[1] * 100}px`, overflow: 'hidden' }}>
-          <img
-            key={TV_GIFS[gifIndex]}
-            src={TV_GIFS[gifIndex]}
-            alt={gifIndex === 0 ? 'Videoclip de Billie Jean' : 'Videoclip de Thriller'}
-            draggable={false}
-            onLoad={() => setLoadedGifIndex(gifIndex)}
-            onError={(event) => {
-              console.error(`No se pudo cargar el GIF de la tele: ${event.currentTarget.src}`);
-              setLoadedGifIndex(gifIndex);
-            }}
-            style={{ display: 'block', width: '100%', height: '100%', objectFit: 'fill' }}
-          />
-        </div>
-      </Html>
     </group>
   );
 }
 
 /** Repinta las dos pantallas (fuera del componente: cambia las texturas). */
-function paintScreens(res, t, tvImage) {
+function paintScreens(res, t, news) {
   drawArcade(res.arcade.canvas.getContext('2d'), 300, 240, t);
   res.arcade.texture.needsUpdate = true;
-  drawTv(res.tv.canvas.getContext('2d'), 320, 236, t, tvImage);
+  drawTv(res.tv.canvas.getContext('2d'), 320, 236, t, news);
   res.tv.texture.needsUpdate = true;
 }
