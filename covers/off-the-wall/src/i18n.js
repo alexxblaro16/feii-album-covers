@@ -29,7 +29,8 @@ export const STR = {
     controls: 'Controles',
     goTo: 'Ir a',
     danceLegend: 'Bailar',
-    shoutsLegend: 'Gritos',
+    shoutsLegend: 'Gritos (mi voz)',
+    shouts: { hee: '¡Ji-ji!', ow: '¡Au!', hoo: '¡Hoo!' },
     doLegend: 'Hacer',
     choreo: 'Coreografía completa',
     photoFull: 'Foto entera',
@@ -47,12 +48,11 @@ export const STR = {
       j5: 'Los Jackson 5',
     },
     dances: {
-      spin: ['La vuelta', 'Michael gira dos veces sobre un pie y acaba de puntillas. ¡Hoo!'],
-      toe: ['De puntillas', 'Coge impulso, sube de golpe a las puntas y se queda congelado. ¡Ji-ji!'],
-      kick: ['Patada', 'Sube la rodilla y suelta la pierna estirada hacia fuera, señalando con el brazo. ¡Au!'],
+      spin: ['La vuelta', 'Michael gira dos veces sobre un pie y acaba de puntillas.'],
+      toe: ['De puntillas', 'Coge impulso, sube de golpe a las puntas y se queda congelado.'],
+      kick: ['Patada', 'Sube la rodilla y suelta la pierna estirada hacia fuera, señalando con el brazo.'],
       glide: ['Moonwalk', 'Moonwalk: un pie plano se arrastra y el otro, de puntillas con la rodilla doblada; remata congelado de puntillas.'],
     },
-    shouts: { hee: '¡Ji-ji!', ow: '¡Au!', hoo: '¡Hoo!', snap: 'Chasquido' },
     pad: { f: 'Caminar hacia delante', l: 'Caminar a la izquierda', r: 'Caminar a la derecha', b: 'Caminar hacia atrás' },
     captions: {
       cover: 'La portada: Michael sonríe delante de la pared de ladrillo, con esmoquin, pajarita y calcetines blancos.',
@@ -93,13 +93,14 @@ export const STR = {
       muscles: {
         title: 'Michael con Muscles',
         text: 'Su boa constrictor, la mascota que tenía en aquellos años.',
-        alt: 'Foto de Michael Jackson con Muscles, su boa constrictor',
+        alt: 'Una boa constrictor enroscada en una rama',
+        credit: 'Foto: una boa constrictor en el zoo de Belice (no es Muscles) · Bjørn Christian Tørrissen, CC BY-SA 3.0, Wikimedia Commons',
       },
       gold: {
         title: 'The Jacksons, disco de oro',
         text: 'El disco de oro del cuadro es de verdad: «The Jacksons» (27 de noviembre de 1976) recibió la certificación de oro de la RIAA. Fue su primer álbum con ese nombre y con Epic, tras dejar Motown y a los Jackson 5; Randy entró en lugar de Jermaine. Trae «Enjoy Yourself» y «Blues Away», la primera canción que Michael compuso él solo.',
-        alt: 'Portada del álbum The Jacksons, de 1976',
-        credit: 'Fuente: Wikipedia, «The Jacksons (álbum)»',
+        alt: 'Funda de diseño propio para The Jacksons (1976): anillos de atardecer en naranja y marrón',
+        credit: 'Fuente: Wikipedia, «The Jacksons (álbum)» · Funda: diseño propio, no la portada',
       },
       studio54: {
         title: 'Studio 54, Nueva York',
@@ -182,8 +183,8 @@ export const STR = {
       tiger: {
         title: 'El tigre bebé',
         text: 'En la sesión de julio de 1982 con el fotógrafo Dick Zimmerman hubo un tigre bebé: sale con Michael en las fotos de dentro del disco. Según contó Zimmerman, Michael lo cogía en brazos pero no quería tenerlo cerca de la cara, por si le arañaba.',
-        alt: 'Dos fotos de la sesión de Thriller: Michael recostado con traje blanco y un tigre bebé',
-        credit: 'Fotos de la sesión de Thriller (Dick Zimmerman, 1982)',
+        alt: 'Un cachorro de tigre de Bengala tumbado',
+        credit: 'Foto: un cachorro de tigre de Bengala (no el de la sesión) · Join2manish, CC BY-SA 4.0, Wikimedia Commons',
       },
       grammy: {
         title: 'El Grammy de 1980',
@@ -212,10 +213,8 @@ export const STR = {
       tvconsole: {
         title: 'La tele y la videoconsola',
         text: 'Está aquí porque a principios de los ochenta las videoconsolas de cartuchos ya estaban en millones de casas, enchufadas a teles de tubo con antena de cuernos. MTV empezó a emitir el 1 de agosto de 1981. «Billie Jean» fue número 1 del Billboard Hot 100 durante siete semanas; su videoclip se estrenó en MTV el 10 de marzo de 1983. «Thriller» es un corto de 14 minutos dirigido por John Landis: MTV lo estrenó el 2 de diciembre de 1983 y en 2009 fue el primer videoclip seleccionado para el National Film Registry de EE. UU.',
-        alt: 'Fotograma del videoclip «Billie Jean» de Michael Jackson',
-        altSecondary: 'Fotograma del videoclip «Thriller» de Michael Jackson',
-        imageLabels: ['Videoclip «Billie Jean»', 'Videoclip «Thriller»'],
-        credit: 'GIF «Billie Jean»: Pinterest · GIF «Thriller»: Tumblr',
+        alt: 'Una Atari 2600 con mandos y cartuchos',
+        credit: 'Foto: una Atari 2600 de 1980 · Evan Amos, dominio público, Wikimedia Commons · En la tele: dos animaciones propias y unas noticias con el vídeo de Michael en la Casa Blanca (14/05/1984), de la White House Television Office, dominio público (Archivo Nacional de EE. UU.)',
       },
       boombox: {
         title: 'El radiocasete',
@@ -238,10 +237,14 @@ export const STR = {
       backdrop: {
         title: 'El fondo negro',
         text: 'Las fotos de Thriller se hicieron sobre fondo negro, con un halo de luz detrás de Michael. El traje blanco era del fotógrafo, Dick Zimmerman: según él, a Michael le gustó el que llevaba puesto y se lo prestó para la sesión.',
+        alt: 'Un estudio de fotos con focos y fondo',
+        credit: 'Foto: un estudio de fotos de hoy (no el de la sesión) · Klaus Ohlenschläger, CC BY-SA 4.0, Wikimedia Commons',
       },
       westlake: {
         title: 'Westlake Recording Studios',
         text: 'Thriller se grabó del 14 de abril al 8 de noviembre de 1982 en Westlake Recording Studios, en Los Ángeles, otra vez con Quincy Jones de productor. Salió el 29 de noviembre de 1982 con Epic Records.',
+        alt: 'La fachada de Westlake Recording Studios en Los Ángeles',
+        credit: 'Foto: la fachada en 2014 · Abi Skipp, CC BY 2.0, Wikimedia Commons',
       },
       beatit: {
         title: 'La chaqueta de «Beat It»',
@@ -265,7 +268,8 @@ export const STR = {
     controls: 'Controls',
     goTo: 'Go to',
     danceLegend: 'Dance',
-    shoutsLegend: 'Shouts',
+    shoutsLegend: 'Shouts (my voice)',
+    shouts: { hee: 'Hee-hee!', ow: 'Ow!', hoo: 'Hoo!' },
     doLegend: 'Do',
     choreo: 'Full routine',
     photoFull: 'Full photo',
@@ -283,12 +287,11 @@ export const STR = {
       j5: 'The Jackson 5',
     },
     dances: {
-      spin: ['The spin', 'Michael spins twice on one foot and ends up on his toes. Hoo!'],
-      toe: ['On his toes', 'He winds up, pops onto his toes and freezes. Hee-hee!'],
-      kick: ['Kick', 'Knee up, then the leg snaps out to the side while he points. Ow!'],
+      spin: ['The spin', 'Michael spins twice on one foot and ends up on his toes.'],
+      toe: ['On his toes', 'He winds up, pops onto his toes and freezes.'],
+      kick: ['Kick', 'Knee up, then the leg snaps out to the side while he points.'],
       glide: ['Moonwalk', 'Moonwalk: one flat foot slides back while the other stays on its toes, then he freezes on tiptoe.'],
     },
-    shouts: { hee: 'Hee-hee!', ow: 'Ow!', hoo: 'Hoo!', snap: 'Snap' },
     pad: { f: 'Walk forward', l: 'Walk left', r: 'Walk right', b: 'Walk back' },
     captions: {
       cover: 'The cover: Michael smiles in front of the brick wall, in a tuxedo, bow tie and white socks.',
@@ -329,13 +332,14 @@ export const STR = {
       muscles: {
         title: 'Michael with Muscles',
         text: 'His boa constrictor, the pet he kept in those years.',
-        alt: 'Photo of Michael Jackson with Muscles, his boa constrictor',
+        alt: 'A boa constrictor coiled on a branch',
+        credit: 'Photo: a boa constrictor at the Belize Zoo (not Muscles) · Bjørn Christian Tørrissen, CC BY-SA 3.0, Wikimedia Commons',
       },
       gold: {
         title: 'The Jacksons, a gold record',
         text: 'The gold record in the frame is real: “The Jacksons” (November 27, 1976) was certified gold by the RIAA. It was their first album under that name and on Epic, after leaving Motown and the Jackson 5 behind; Randy came in for Jermaine. It includes “Enjoy Yourself” and “Blues Away”, the first song Michael wrote on his own.',
-        alt: 'Cover of the 1976 album The Jacksons',
-        credit: 'Source: Wikipedia (Spanish), “The Jacksons (álbum)”',
+        alt: 'Own-design sleeve for The Jacksons (1976): sunset rings in orange and brown',
+        credit: 'Source: Wikipedia (Spanish), “The Jacksons (álbum)” · Sleeve: own design, not the cover',
       },
       studio54: {
         title: 'Studio 54, New York',
@@ -418,8 +422,8 @@ export const STR = {
       tiger: {
         title: 'The tiger cub',
         text: 'There was a tiger cub at the July 1982 shoot with photographer Dick Zimmerman: it appears with Michael in the photos inside the album. According to Zimmerman, Michael held it but did not want it near his face in case it scratched him.',
-        alt: 'Two photos from the Thriller shoot: Michael reclining in a white suit with a tiger cub',
-        credit: 'Photos from the Thriller shoot (Dick Zimmerman, 1982)',
+        alt: 'A Bengal tiger cub lying down',
+        credit: 'Photo: a Bengal tiger cub (not the one from the shoot) · Join2manish, CC BY-SA 4.0, Wikimedia Commons',
       },
       grammy: {
         title: 'The 1980 Grammy',
@@ -448,10 +452,8 @@ export const STR = {
       tvconsole: {
         title: 'The TV and the console',
         text: 'It is here because by the early eighties cartridge consoles were already in millions of homes, plugged into tube TVs with rabbit-ear antennas. MTV began broadcasting on August 1, 1981. “Billie Jean” topped the Billboard Hot 100 for seven weeks; its video premiered on MTV on March 10, 1983. “Thriller” is a 14-minute short film directed by John Landis: MTV premiered it on December 2, 1983, and in 2009 it became the first music video selected for the U.S. National Film Registry.',
-        alt: 'A frame from Michael Jackson’s “Billie Jean” music video',
-        altSecondary: 'A frame from Michael Jackson’s “Thriller” music video',
-        imageLabels: ['“Billie Jean” music video', '“Thriller” music video'],
-        credit: '“Billie Jean” GIF: Pinterest · “Thriller” GIF: Tumblr',
+        alt: 'An Atari 2600 with joysticks and cartridges',
+        credit: 'Photo: an Atari 2600 from 1980 · Evan Amos, public domain, Wikimedia Commons · On the TV: two original animations and a news clip of Michael at the White House (14/05/1984), White House Television Office, public domain (U.S. National Archives)',
       },
       boombox: {
         title: 'The boombox',
@@ -474,10 +476,14 @@ export const STR = {
       backdrop: {
         title: 'The black backdrop',
         text: 'The Thriller photos were shot against black, with a halo of light behind Michael. The white suit belonged to the photographer, Dick Zimmerman: according to him, Michael liked the one he was wearing and he lent it to him for the shoot.',
+        alt: 'A photo studio with lights and a backdrop',
+        credit: 'Photo: a present-day photo studio (not the one from the shoot) · Klaus Ohlenschläger, CC BY-SA 4.0, Wikimedia Commons',
       },
       westlake: {
         title: 'Westlake Recording Studios',
         text: 'Thriller was recorded from April 14 to November 8, 1982 at Westlake Recording Studios in Los Angeles, again produced by Quincy Jones. It came out on November 29, 1982 on Epic Records.',
+        alt: 'The front of Westlake Recording Studios in Los Angeles',
+        credit: 'Photo: the building in 2014 · Abi Skipp, CC BY 2.0, Wikimedia Commons',
       },
       beatit: {
         title: 'The “Beat It” jacket',

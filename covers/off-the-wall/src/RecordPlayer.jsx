@@ -5,12 +5,14 @@
 //
 // Las piezas fijas y los surcos van fundidos por material.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BoxGeometry, Color, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, Matrix4, MeshStandardMaterial, Quaternion, RingGeometry, SphereGeometry, TextureLoader, Vector3 } from 'three';
+import { BoxGeometry, Color, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, Matrix4, MeshStandardMaterial, PlaneGeometry, Quaternion, RingGeometry, SphereGeometry, TextureLoader, Vector3 } from 'three';
 import { goTo } from './cameraEvents.js';
 import { VIEWS } from './set.js';
+import { gpuBytes } from '../../../src/lib/gpuBytes.js';
+import { sleeveModeFrom, useOwnSleeve } from './sleeveKtx2.js';
 import { COVER_URLS, createSleeves, setSleeveLabelSlot, sleeveGeometry, sleeveLabelGeometry } from './sleeves.js';
 
 // Junto a la pared derecha del plató, girada hacia Michael.
@@ -168,8 +170,9 @@ function buildParts() {
     abc: piece(sleeveGeometry(0), [0.2, 0.89, -0.16], [-0.32, 0, 0]),
     xmas: piece(sleeveGeometry(1), [0.27, 0.745, 0.06], [-Math.PI / 2, 0, 0.35]),
     jacksons: piece(sleeveGeometry(2), [-0.2, 0.89, -0.215], [-0.28, 0.1, 0]),
-    // Y el propio Off the Wall en físico, tumbado en la esquina de la mesa.
-    otw: piece(sleeveGeometry(3), [-0.27, 0.745, 0.17], [-Math.PI / 2, 0, -0.25]),
+    // Y Off the Wall en físico, tumbado en la esquina de la mesa, con la funda
+    // de arte propio en KTX2 (task3; ver sleeveKtx2.js y docs/ktx2-note.md).
+    otw: piece(new PlaneGeometry(0.31, 0.31), [-0.27, 0.745, 0.17], [-Math.PI / 2, 0, -0.25]),
     // Diana Ross Presents The Jackson 5 (1969), tumbado en el extremo derecho,
     // torcido y un poco encima del Christmas Album.
     diana: piece(sleeveGeometry(4), [0.52, 0.75, -0.02], [-Math.PI / 2, 0, -0.22]),
@@ -198,6 +201,17 @@ function buildParts() {
  */
 export default function RecordPlayer({ playing, record, records, onRecord, onOpenDeck, onHover, lang }) {
   const covers = useLoader(TextureLoader, COVER_URLS);
+  // El modo sale de la dirección y no cambia mientras la ruta está montada.
+  const [sleeveMode] = useState(() => sleeveModeFrom(window.location.search));
+  const ownSleeve = useOwnSleeve(sleeveMode);
+  const ownSleeveMat = useMemo(() => new MeshStandardMaterial({ map: ownSleeve, roughness: 0.75, side: DoubleSide }), [ownSleeve]);
+  // La textura la guarda la caché del cargador: solo se libera el material.
+  useEffect(() => () => ownSleeveMat.dispose(), [ownSleeveMat]);
+  // Con ?sleeve=… se deja a mano lo que se mide en docs/ktx2-note.md.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('sleeve')) return;
+    window.__otwSleeve = { mode: sleeveMode, colorSpace: ownSleeve.colorSpace, ...gpuBytes(ownSleeve) };
+  }, [ownSleeve, sleeveMode]);
   const res = useMemo(
     () => ({
       geo: buildParts(),
@@ -286,7 +300,7 @@ export default function RecordPlayer({ playing, record, records, onRecord, onOpe
         <mesh
           key={key}
           geometry={geo}
-          material={res.mats.sleeve}
+          material={key === 'otw' ? ownSleeveMat : res.mats.sleeve}
           onClick={(e) => {
             e.stopPropagation();
             if (e.delta > 6) return;

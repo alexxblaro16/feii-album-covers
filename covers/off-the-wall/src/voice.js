@@ -1,6 +1,12 @@
 
-// D8 strip (2026-11-30): commercial/unknown vocal samples removed; Web Audio synth only.
-const recordings = {};
+// Sonidos de la ruta: el roce de la suela, sintetizado con Web Audio, y tres
+// gritos grabados por el autor de la ruta con su propia voz (Alejandro Blanco,
+// 03/12/2026, ../public/voz-alejandro/). No hay grabaciones de Michael (D8).
+const recordings = {
+  hee: new URL('../public/voz-alejandro/jiji.mp3', import.meta.url).href,
+  ow: new URL('../public/voz-alejandro/au.mp3', import.meta.url).href,
+  hoo: new URL('../public/voz-alejandro/hoo.mp3', import.meta.url).href,
+};
 
 /** Respuesta de una sala pequeña para el roce de la suela. */
 function roomImpulse(ctx) {
@@ -17,12 +23,14 @@ export function createVoice() {
   let ctx = null;
   let out = null;
   let noiseBuf = null;
-  const playing = new Set();
   let disposed = false;
+  const playing = new Set();
 
   function squeak() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
+      // Sin Web Audio (navegadores antiguos o el entorno de pruebas) no suena nada.
+      if (!Ctx) return;
       ctx = new Ctx();
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -66,7 +74,7 @@ export function createVoice() {
   }
 
   return {
-    /** @param {'hee' | 'ow' | 'whoo' | 'hoo' | 'snap' | 'squeak'} name */
+    /** @param {'hee' | 'ow' | 'hoo' | 'squeak'} name */
     play(name) {
       if (disposed) return;
       if (name === 'squeak') {
@@ -74,21 +82,17 @@ export function createVoice() {
         return;
       }
       const url = recordings[name];
-      if (!url) {
-        // Samples stripped for D8; keep the call sites quiet.
-        squeak();
-        return;
-      }
+      if (!url) return;
       const audio = new Audio(url);
       playing.add(audio);
       audio.addEventListener('ended', () => playing.delete(audio), { once: true });
       audio.addEventListener('error', () => {
         playing.delete(audio);
-        console.error(`No se pudo cargar el sonido "${name}".`, audio.error);
+        console.error(`No se pudo cargar el grito "${name}".`, audio.error);
       }, { once: true });
       audio.play().catch((error) => {
         playing.delete(audio);
-        if (!disposed) console.error(`No se pudo reproducir el sonido "${name}".`, error);
+        if (!disposed) console.error(`No se pudo reproducir el grito "${name}".`, error);
       });
     },
     dispose() {
