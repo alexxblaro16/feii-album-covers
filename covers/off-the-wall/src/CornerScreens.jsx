@@ -3,10 +3,11 @@
 //    de neón rosa con notas musicales por el que corre un personaje
 //    inventado (un muñequito con sombrero), el título del juego
 //    y el «INSERT COIN» que se enciende y se apaga. Juego inventado.
-//  - La tele: dos escenas propias dibujadas en código que se alternan cada
-//    9 s: «Noche de baile» (un robot bailarín inventado sobre una pista de
-//    colores) y «Noche de niebla» (luna, niebla y murciélagos en blanco y
-//    negro). Personajes inventados: no copian ningún videoclip.
+//  - La tele: tres escenas que se alternan cada 9 s: dos propias dibujadas en
+//    código, «Noche de baile» (un robot bailarín inventado) y «Noche de
+//    niebla» (luna, niebla y murciélagos), y unas «Noticias» con el vídeo real
+//    de Michael en la Casa Blanca el 14/05/1984 (White House Television Office,
+//    dominio público; ../public/casa-blanca-1984.webm, sin sonido).
 // Las texturas se repintan unas 24 veces por segundo. Dos llamadas de dibujo.
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -17,6 +18,8 @@ const ARCADE = { position: [3.7, 1.36, 9.588], rotation: [0.12, Math.PI, 0], siz
 const TV = { position: [2.6, 0.75, 9.695], rotation: [0, Math.PI, 0], size: [0.46, 0.34] };
 /** Segundos de cada escena de la tele. */
 const TV_SCENE_SECONDS = 9;
+/** Vídeo de dominio público de las «Noticias» (8,5 s, en bucle). */
+const NEWS_URL = new URL('../public/casa-blanca-1984.webm', import.meta.url).href;
 
 /** Laberinto (1 = pared) de 15 x 11 casillas. */
 const MAZE = [
@@ -254,15 +257,29 @@ function drawFog(c, w, h, t) {
   }
 }
 
-function drawTv(c, w, h, t) {
-  const scene = Math.floor(t / TV_SCENE_SECONDS) % 2;
+/** Escena 3, «Noticias»: el vídeo de la Casa Blanca con su rótulo de informativo. */
+function drawNews(c, w, h, video) {
+  c.fillStyle = '#060606';
+  c.fillRect(0, 0, w, h);
+  if (video && video.readyState >= 2) c.drawImage(video, 0, 0, w, h);
+  c.fillStyle = 'rgb(160 20 30 / 0.9)';
+  c.fillRect(0, h * 0.8, w, h * 0.12);
+  c.fillStyle = '#ffffff';
+  c.textAlign = 'left';
+  c.font = `600 ${h * 0.055}px sans-serif`;
+  c.fillText('Casa Blanca · 14 de mayo de 1984', w * 0.04, h * 0.875);
+}
+
+function drawTv(c, w, h, t, video) {
+  const scene = Math.floor(t / TV_SCENE_SECONDS) % 3;
   if (scene === 0) drawDance(c, w, h, t);
-  else drawFog(c, w, h, t);
+  else if (scene === 1) drawFog(c, w, h, t);
+  else drawNews(c, w, h, video);
   // Rótulo de la escena, rayas de tubo y un leve parpadeo.
   c.textAlign = 'left';
   c.fillStyle = 'rgb(255 255 255 / 0.85)';
   c.font = `${h * 0.07}px sans-serif`;
-  c.fillText(scene === 0 ? 'Canal 6 · Noche de baile' : 'Canal 6 · Noche de niebla', w * 0.05, h * 0.1);
+  c.fillText(['Canal 6 · Noche de baile', 'Canal 6 · Noche de niebla', 'Canal 6 · Noticias'][scene], w * 0.05, h * 0.1);
   c.fillStyle = 'rgb(0 0 0 / 0.22)';
   for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1.5);
   c.fillStyle = `rgb(255 255 255 / ${0.02 + Math.random() * 0.03})`;
@@ -297,12 +314,32 @@ export default function CornerScreens({ reduced }) {
     },
     [res],
   );
+  // El vídeo de las «Noticias»: sin sonido y en bucle. Se crea dentro del
+  // efecto (con useMemo, el doble montaje de React en desarrollo lo dejaba sin
+  // fuente) y se libera al salir.
+  const news = useRef(/** @type {HTMLVideoElement | null} */ (null));
+  useEffect(() => {
+    if (reduced) return undefined;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.src = NEWS_URL;
+    video.play().catch((error) => console.error('No se pudo poner el vídeo de la tele:', error));
+    news.current = video;
+    return () => {
+      news.current = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [reduced]);
   const last = useRef(-1);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (t - last.current < 1 / 24) return;
     last.current = t;
-    paintScreens(res, reduced ? 1 : t);
+    paintScreens(res, reduced ? 1 : t, news.current);
   });
   return (
     <group>
@@ -313,9 +350,9 @@ export default function CornerScreens({ reduced }) {
 }
 
 /** Repinta las dos pantallas (fuera del componente: cambia las texturas). */
-function paintScreens(res, t) {
+function paintScreens(res, t, news) {
   drawArcade(res.arcade.canvas.getContext('2d'), 300, 240, t);
   res.arcade.texture.needsUpdate = true;
-  drawTv(res.tv.canvas.getContext('2d'), 320, 236, t);
+  drawTv(res.tv.canvas.getContext('2d'), 320, 236, t, news);
   res.tv.texture.needsUpdate = true;
 }
