@@ -99,8 +99,8 @@ const CARDS = {
   // (Wikimedia Commons, CC BY 2.0): no es el de Michael, y la ficha lo dice.
   grammy:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Grammy_Award_trophies_-_Kenny_Rogers_%22The_Gambler%22_%28cropped%29.jpg/960px-Grammy_Award_trophies_-_Kenny_Rogers_%22The_Gambler%22_%28cropped%29.jpg',
-  // Fotos de la sesión con el tigre bebé (enlazadas, no se copian al repositorio).
-  tiger: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhXG89c_5I9BoCmzhEfyqPrrdBBQrJACtkOFbi4CgenkBPmu57vI5yqemT&s=10',
+  // D8: fuera la miniatura de Google de la sesión de fotos del tigre (foto con derechos).
+  tiger: '',
   // Fotos del rincón de 1982 y de la cámara de las Polaroid (Wikimedia
   // Commons, con su licencia libre; se enlazan, no se copian).
   polaroid: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Polaroid_SX-70_camera.jpg/960px-Polaroid_SX-70_camera.jpg',
