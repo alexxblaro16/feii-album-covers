@@ -71,5 +71,7 @@ and checked each output with `ktx info` (valid, sRGB transfer, `ru`). Quality: `
 | Muscles (a boa, not his) | Boa-Constrictor-Imperator-Belize-Zoo.jpg | Bjørn Christian Tørrissen | CC BY-SA 3.0 |
 | Tiger (a cub, not the shoot's) | Tiger Cub - JCTR.jpg | Join2manish | CC BY-SA 4.0 |
 | TV and console | Atari-2600-Wood-4Sw-Set.jpg | Evan Amos | Public domain |
+| Westlake | Westlake Recording Studios.jpg | Abi Skipp, London | CC BY 2.0 |
+| Black backdrop (a studio, not the shoot's) | Professionelle Produktfotografie im Fotostudio.jpg | Klaus Ohlenschläger | CC BY-SA 4.0 |
 
 Historical facts in the cards: Wikipedia ([Billie Jean](https://en.wikipedia.org/wiki/Billie_Jean), [Thriller (music video)](https://en.wikipedia.org/wiki/Thriller_(music_video))), the [Billboard chart history](https://www.billboard.com/artist/michael-jackson/chart-history/hsi/) and the [Library of Congress National Film Registry](https://www.loc.gov/programs/national-film-preservation-board/film-registry/complete-national-film-registry-listing/).

@@ -113,8 +113,10 @@ const CARDS = {
   // Un guante de Michael expuesto en el EMP de Seattle (CC BY 2.0).
   billiejean: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Michael_Jackson_glove_%288229092427%29.jpg/960px-Michael_Jackson_glove_%288229092427%29.jpg',
   rubik: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Rubiks_cube_by_keqs.jpg/960px-Rubiks_cube_by_keqs.jpg',
-  backdrop: null,
-  westlake: null,
+  // Un estudio de fotos con su iluminación (Klaus Ohlenschläger, CC BY-SA 4.0).
+  backdrop: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Professionelle_Produktfotografie_im_Fotostudio.jpg/960px-Professionelle_Produktfotografie_im_Fotostudio.jpg',
+  // La fachada de Westlake Recording Studios (Abi Skipp, CC BY 2.0).
+  westlake: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Westlake_Recording_Studios.jpg/960px-Westlake_Recording_Studios.jpg',
   // Las chaquetas de los vídeos de 1983 (Wikimedia Commons, CC BY 2.0).
   beatit:
     'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Michael_Jackson_Beat_It_Jacket_%286043162620%29.jpg/960px-Michael_Jackson_Beat_It_Jacket_%286043162620%29.jpg',

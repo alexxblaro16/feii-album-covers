@@ -237,10 +237,14 @@ export const STR = {
       backdrop: {
         title: 'El fondo negro',
         text: 'Las fotos de Thriller se hicieron sobre fondo negro, con un halo de luz detrás de Michael. El traje blanco era del fotógrafo, Dick Zimmerman: según él, a Michael le gustó el que llevaba puesto y se lo prestó para la sesión.',
+        alt: 'Un estudio de fotos con focos y fondo',
+        credit: 'Foto: un estudio de fotos de hoy (no el de la sesión) · Klaus Ohlenschläger, CC BY-SA 4.0, Wikimedia Commons',
       },
       westlake: {
         title: 'Westlake Recording Studios',
         text: 'Thriller se grabó del 14 de abril al 8 de noviembre de 1982 en Westlake Recording Studios, en Los Ángeles, otra vez con Quincy Jones de productor. Salió el 29 de noviembre de 1982 con Epic Records.',
+        alt: 'La fachada de Westlake Recording Studios en Los Ángeles',
+        credit: 'Foto: la fachada en 2014 · Abi Skipp, CC BY 2.0, Wikimedia Commons',
       },
       beatit: {
         title: 'La chaqueta de «Beat It»',
@@ -472,10 +476,14 @@ export const STR = {
       backdrop: {
         title: 'The black backdrop',
         text: 'The Thriller photos were shot against black, with a halo of light behind Michael. The white suit belonged to the photographer, Dick Zimmerman: according to him, Michael liked the one he was wearing and he lent it to him for the shoot.',
+        alt: 'A photo studio with lights and a backdrop',
+        credit: 'Photo: a present-day photo studio (not the one from the shoot) · Klaus Ohlenschläger, CC BY-SA 4.0, Wikimedia Commons',
       },
       westlake: {
         title: 'Westlake Recording Studios',
         text: 'Thriller was recorded from April 14 to November 8, 1982 at Westlake Recording Studios in Los Angeles, again produced by Quincy Jones. It came out on November 29, 1982 on Epic Records.',
+        alt: 'The front of Westlake Recording Studios in Los Angeles',
+        credit: 'Photo: the building in 2014 · Abi Skipp, CC BY 2.0, Wikimedia Commons',
       },
       beatit: {
         title: 'The “Beat It” jacket',
